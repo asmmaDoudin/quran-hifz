@@ -1,0 +1,15 @@
+{
+  "name": "Quran Hifz Planner — مصحف المدينة",
+  "short_name": "Quran Hifz",
+  "description": "Memorize the Quran in 61 ten-page sections with the Madinah Mushaf, recitation, range repeat and a pen.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b5d4b",
+  "theme_color": "#0b5d4b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
