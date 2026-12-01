@@ -139,7 +139,20 @@ canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 .mset{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 16px}.mset summary{cursor:pointer;font-weight:600;min-height:28px}
 .mpanel[hidden]{display:none}
 @media(max-width:700px){.tcard{grid-template-columns:1fr}.tools .sep{display:none}}
-@media(max-height:500px){.tools{position:static}}
+@media(max-height:500px){.toolwrap{position:static!important}}
+.toolwrap{position:sticky;top:env(safe-area-inset-top);z-index:5}.toolwrap .tools{position:static}
+.zb{min-width:44px;padding:8px 10px}
+.drawbar{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;align-items:center;padding:8px 10px;border:1px solid var(--line);border-bottom:0;background:var(--bg);scrollbar-width:thin}
+.drawbar[hidden]{display:none}.drawbar>*{flex:none}.drawbar .sep{width:1px;height:34px;background:var(--line)}
+.brushes,.pal{display:flex;gap:6px;align-items:center}
+.bb{display:grid;justify-items:center;gap:1px;min-width:62px;padding:4px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:12px Inter,sans-serif}
+.bb svg{width:26px;height:22px}.bb.on{background:var(--em);border-color:var(--em);color:#fff}
+.cpick{position:relative;overflow:hidden;display:inline-block}.cpick input{position:absolute;inset:-8px;opacity:0;cursor:pointer;width:auto;min-height:0}
+.sl{display:grid;gap:2px;font-size:12px;color:var(--mute)}.sl b{color:var(--ink);font-weight:600}.sl input{width:118px;min-height:28px;padding:0;accent-color:var(--em)}
+.tg{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);white-space:nowrap}.tg input{width:20px;height:20px;min-height:0;accent-color:var(--em)}
+.vp{position:relative;overflow:hidden;touch-action:pan-y}
+.vp.zoomed{cursor:grab}.vp.grab{cursor:grab}.spread.pen{cursor:crosshair}
+.spread{transform-origin:0 0;will-change:auto}
 .ws{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:15;width:min(780px,100%);max-height:min(78vh,760px);overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.22);padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
 .ws[hidden]{display:none}
 .wshead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:-14px;background:var(--bg);padding-top:4px;z-index:1}
@@ -218,29 +231,42 @@ canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     </div>
   </div>
 
+  <div class="toolwrap">
   <div class="tools" id="tools">
     <button class="btn g2" id="playBtn">▶ Play</button>
     <span class="sep"></span>
-    <button class="btn g2" id="penBtn" aria-pressed="false">✎ Pen</button>
-    <span id="sws" style="display:flex;gap:6px"></span>
-    <button class="btn g2" id="hlBtn" aria-pressed="false">Highlighter</button>
-    <button class="btn g2" id="erBtn" aria-pressed="false">Eraser</button>
-    <button class="btn g2" id="undoBtn">Undo</button>
-    <button class="btn g2" id="clrBtn">Clear page</button>
+    <button class="btn g2" id="penBtn" aria-pressed="false">✎ Draw</button>
+    <span class="sep"></span>
+    <button class="btn g2 zb" id="zOut" aria-label="Zoom out">−</button><button class="btn g2 zb" id="zPct" title="Tap to fit the page">100%</button><button class="btn g2 zb" id="zIn" aria-label="Zoom in">+</button>
     <span class="sep"></span>
     <button class="btn g2" id="simBtn" title="Find verses similar to the ayah you last tapped">≈ Similar verses</button>
     <select id="viewSel" aria-label="Page layout"><option value="auto">Pages: automatic</option><option value="two">Two pages (book)</option><option value="one">One page</option></select>
     <select id="visSel" aria-label="Text visibility"><option value="show">Text: show</option><option value="faint">Text: faint (for tracing)</option><option value="hide">Text: hidden (test yourself)</option></select>
   </div>
+  <div class="drawbar" id="drawbar" hidden>
+    <div class="brushes" id="brushes" role="group" aria-label="Brushes"></div>
+    <span class="sep"></span>
+    <div class="pal" id="pal" role="group" aria-label="Colours"></div>
+    <span class="sep"></span>
+    <label class="sl">Size <b id="szV"></b><input type="range" id="szR" min="1" max="60"></label>
+    <label class="sl">Opacity <b id="opV"></b><input type="range" id="opR" min="5" max="100"></label>
+    <label class="sl">Streamline <b id="smV"></b><input type="range" id="smR" min="0" max="95"></label>
+    <span class="sep"></span>
+    <label class="tg"><input type="checkbox" id="pOnly"> Apple Pencil only</label>
+    <label class="tg"><input type="checkbox" id="pPress"> Pressure</label>
+    <span class="sep"></span>
+    <button class="btn g2" id="undoBtn" title="Undo (two-finger tap)">↶ Undo</button><button class="btn g2" id="redoBtn" title="Redo (three-finger tap)">↷ Redo</button><button class="btn g2" id="clrBtn">Clear page</button>
+  </div>
+  </div>
   <div class="book">
-    <div class="spread" id="spread"><div class="page" id="pgR"></div><div class="page" id="pgL"></div></div>
+    <div class="vp" id="vp"><div class="spread" id="spread"><div class="page" id="pgR"></div><div class="page" id="pgL"></div></div></div>
     <div class="nav">
       <button class="btn g2" id="nextPg">‹ Next</button>
       <div class="navc"><select id="secSel" aria-label="Section to browse"></select><span class="lbl" id="rLbl">Page 1</span><span class="stime" id="secTime"></span></div>
       <button class="btn g2" id="prevPg">Previous ›</button>
     </div>
   </div>
-  <p class="note">Tap any word to find it, or a phrase, across the Quran, see similar verses, recite, or export. Tap an ayah's number circle to recite from it. Turn on ✎ Pen to write or trace on the page with your finger, a stylus or a mouse; your writing is saved for each page. Set the text to faint to trace over it, or hidden to test your memory. On a wide screen, or a phone turned sideways, the Mushaf opens as two pages like a printed copy; swipe or use Next to turn pages.</p>
+  <p class="note">Tap any word to find it, or a phrase, across the Quran, see similar verses, recite, or export. Tap an ayah's number circle to recite from it. Turn on ✎ Draw to write or trace with seven brushes (pen, pencil, qalam, brush, marker, highlighter, eraser); pinch to zoom, two fingers to move, two-finger tap to undo, three-finger tap to redo, and hold at the end of a stroke to make it straight. Your writing is saved for each page. Set the text to faint to trace over it, or hidden to test your memory. On a wide screen, or a phone turned sideways, the Mushaf opens as two pages like a printed copy; swipe or use Next to turn pages.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -602,7 +628,7 @@ function renderPage(pg,force){
   curPage=pg;st.pos={sec:Math.ceil(pg/PER),page:pg};save();
   const same=!force&&shown.length===want.length&&shown.every((x,i)=>x===want[i]);
   SP.classList.toggle('one',!two);
-  if(!same){shown=want;fillPage(PAGES[0],want[0]);fillPage(PAGES[1],two?want[1]:0);fit();markSel()}
+  if(!same){shown=want;if(typeof resetZoom==='function'&&Z!==1){Z=1;TX=TY=0;SP.style.transform='';VP.classList.remove('zoomed');$('zPct').textContent='100%';touchMode()}fillPage(PAGES[0],want[0]);fillPage(PAGES[1],two?want[1]:0);fit();markSel()}
   markOn();
   const s1=Math.ceil(want[0]/PER),s2=Math.ceil((want[1]||want[0])/PER);
   if(typeof navUI==='function')navUI();
@@ -680,40 +706,149 @@ SP.addEventListener('click',e=>{const el=e.target.closest('[data-k]');if(!el)ret
   if(!amk&&el.dataset.p){openWord(k,uthmaniToSimple(k,+el.dataset.p));return}
   lastK=k;play(k,lastAyahOnPage(Math.min(TOTAL,Math.ceil(pageOfAyah(k)/PER)*PER)),st.rep,1,0)});
 
-/* ---------- pen (one ink layer per visible page) ---------- */
-let drawing=null,penOn=false,inkP=PAGES[0];
-const COLORS=['#111111','#c62828','#1565c0','#2e7d32'];
-$('sws').innerHTML=COLORS.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="Pen colour"></button>`).join('');
-function loadInk(P){try{P.strokes=P.pg?JSON.parse(localStorage.getItem(INK+P.pg))||[]:[]}catch(e){P.strokes=[]}}
+/* ---------- drawing (Procreate-style): brushes, pressure, streamline, zoom & pan, gestures ---------- */
+const BRUSHES=[
+  {id:'pen',name:'Pen',sz:3,op:1},{id:'pencil',name:'Pencil',sz:3,op:.9},{id:'nib',name:'Qalam',sz:6,op:1},
+  {id:'brush',name:'Brush',sz:7,op:1},{id:'marker',name:'Marker',sz:6,op:.95},{id:'hl',name:'Highlighter',sz:10,op:.35},{id:'er',name:'Eraser',sz:14,op:1}];
+const PALETTE=['#111111','#c62828','#1565c0','#2e7d32','#b8862b','#6a1b9a','#ef6c00','#ffffff'];
+const DD={b:'pen',c:'#c62828',sz:{},op:{},sm:.35,pencilOnly:false,pressure:true};
+BRUSHES.forEach(b=>{DD.sz[b.id]=b.sz;DD.op[b.id]=b.op});
+st.draw={...DD,...(st.draw||{}),sz:{...DD.sz,...((st.draw||{}).sz||{})},op:{...DD.op,...((st.draw||{}).op||{})}};
+const D=st.draw;let penOn=false,live=null,inkP=PAGES[0];
+const PX_REF=600;   /* brush size is in px on a 600px-wide page, stored as a fraction of page width */
+
+/* --- storage (old 2-number points are upgraded to x,y,pressure) --- */
+function upgrade(s){if(s.v===2)return s;const p=[];for(let i=0;i+1<s.p.length;i+=2)p.push(s.p[i],s.p[i+1],.5);
+  return{v:2,b:s.m==='hl'?'hl':s.m==='er'?'er':'pen',c:s.c,o:s.m==='hl'?.3:1,w:s.m==='hl'?.03/2.6:s.m==='er'?.035/2.2:.0045,p}}
+function loadInk(P){if(P.loaded===P.pg)return;P.loaded=P.pg;P.redo=[];
+  try{P.strokes=P.pg?(JSON.parse(localStorage.getItem(INK+P.pg))||[]).map(upgrade):[]}catch(e){P.strokes=[]}}
 function saveInk(P){if(!P.pg)return;try{P.strokes.length?localStorage.setItem(INK+P.pg,JSON.stringify(P.strokes)):localStorage.removeItem(INK+P.pg)}catch(e){toast('Storage is full — could not save this writing')}}
-function sizeInk(){const dpr=window.devicePixelRatio||1;
-  PAGES.forEach(P=>{if(!P.pg)return;const r=P.txt.getBoundingClientRect();
-    P.cv.width=Math.round(r.width*dpr);P.cv.height=Math.round(r.height*dpr);P.ctx.setTransform(dpr,0,0,dpr,0,0);loadInk(P);redraw(P)})}
-function drawStroke(ctx,s,W){const p=s.p;if(p.length<2)return;
-  ctx.globalCompositeOperation=s.m==='er'?'destination-out':'source-over';
-  ctx.globalAlpha=s.m==='hl'?.3:1;ctx.strokeStyle=s.c;ctx.lineWidth=s.w*W;ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.beginPath();ctx.moveTo(p[0]*W,p[1]*W);
-  if(p.length===2)ctx.lineTo(p[0]*W+.1,p[1]*W);for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i]*W,p[i+1]*W);ctx.stroke();
-  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
-function redraw(P){const W=P.cv.clientWidth;P.ctx.clearRect(0,0,P.cv.width,P.cv.height);P.strokes.forEach(s=>drawStroke(P.ctx,s,W));if(drawing&&drawing.P===P)drawStroke(P.ctx,drawing.s,W)}
-function ptr(P,e){const r=P.cv.getBoundingClientRect(),W=r.width;return[+((e.clientX-r.left)/W).toFixed(4),+((e.clientY-r.top)/W).toFixed(4)]}
-PAGES.forEach(P=>{const cv=P.cv;
-  cv.addEventListener('pointerdown',e=>{if(!penOn)return;e.preventDefault();cv.setPointerCapture(e.pointerId);inkP=P;
-    const m=st.pen.m;drawing={P,s:{c:st.pen.c,m,w:m==='hl'?.03:m==='er'?.035:.0045,p:ptr(P,e)}};redraw(P)});
-  cv.addEventListener('pointermove',e=>{if(!drawing||drawing.P!==P)return;const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];ev.forEach(x=>drawing.s.p.push(...ptr(P,x)));redraw(P)});
-  const end=()=>{if(!drawing||drawing.P!==P)return;P.strokes.push(drawing.s);drawing=null;saveInk(P);redraw(P)};
-  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)});
-function penUI(){SP.classList.toggle('pen',penOn);$('penBtn').classList.toggle('on',penOn&&st.pen.m==='pen');
-  $('hlBtn').classList.toggle('on',penOn&&st.pen.m==='hl');$('erBtn').classList.toggle('on',penOn&&st.pen.m==='er');
-  ['penBtn','hlBtn','erBtn'].forEach(id=>$(id).setAttribute('aria-pressed',$(id).classList.contains('on')));
-  document.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b.dataset.c===st.pen.c))}
-function mode(m){penOn=!(penOn&&st.pen.m===m);st.pen.m=m;save();penUI();if(penOn)toast(m==='er'?'Eraser on — rub out your writing':'Writing on — tap the button again to go back to tapping ayat')}
-$('penBtn').onclick=()=>mode('pen');$('hlBtn').onclick=()=>mode('hl');$('erBtn').onclick=()=>mode('er');
-$('sws').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;st.pen.c=b.dataset.c;if(st.pen.m==='er')st.pen.m='pen';penOn=true;save();penUI()});
-const inkTarget=()=>inkP.pg&&isShown(inkP.pg)?inkP:PAGES[0];
-$('undoBtn').onclick=()=>{const P=inkTarget();P.strokes.pop();saveInk(P);redraw(P)};
-$('clrBtn').onclick=()=>{const P=inkTarget();if(!P.strokes.length)return;const keep=P.strokes,pg=P.pg;P.strokes=[];saveInk(P);redraw(P);
-  toast(`Page ${pg} cleared — tap here to undo`);$('toast').onclick=()=>{if(P.pg!==pg)return;P.strokes=keep;saveInk(P);redraw(P)}};
+
+/* --- rendering --- */
+PAGES.forEach(P=>{P.cache=document.createElement('canvas');P.cctx=P.cache.getContext('2d');P.redo=[]});
+const scratch=document.createElement('canvas'),sctx=scratch.getContext('2d');
+const NOISE=(()=>{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d'),d=x.createImageData(48,48);
+  for(let i=0;i<d.data.length;i+=4)d.data[i+3]=Math.random()<.5?Math.random()*210:0;x.putImageData(d,0,0);return c})();
+function drawBrush(c,s,W){const p=s.p,n=p.length/3,base=s.w*W,X=i=>p[i*3]*W,Y=i=>p[i*3+1]*W,PR=i=>p[i*3+2];
+  const wAt=i=>{const pr=PR(i),t=n>6?Math.min(1,i/4,(n-1-i)/4):1;
+    switch(s.b){case'pen':return base*(.7+.6*pr);case'pencil':return base*(.55+.9*pr);
+      case'brush':return base*(.15+1.8*Math.pow(pr,1.3))*(.3+.7*t);case'marker':return base*1.2;case'hl':return base*2.6;case'er':return base*2.2;default:return base}};
+  c.lineCap=s.b==='hl'?'butt':'round';c.lineJoin='round';
+  if(s.b==='nib'){const a=70*Math.PI/180,h=base*1.15,nx=Math.cos(a)*h,ny=-Math.sin(a)*h;c.lineWidth=Math.max(.6,base*.14);
+    if(n===1){c.beginPath();c.moveTo(X(0)-nx,Y(0)-ny);c.lineTo(X(0)+nx,Y(0)+ny);c.stroke();return}
+    for(let i=0;i<n-1;i++){c.beginPath();c.moveTo(X(i)-nx,Y(i)-ny);c.lineTo(X(i)+nx,Y(i)+ny);c.lineTo(X(i+1)+nx,Y(i+1)+ny);c.lineTo(X(i+1)-nx,Y(i+1)-ny);c.closePath();c.fill();c.stroke()}
+    return}
+  if(n===1){c.beginPath();c.arc(X(0),Y(0),wAt(0)/2,0,7);c.fill();return}
+  if(s.b==='hl'||s.b==='marker'||s.b==='er'||s.line){c.lineWidth=wAt(0);c.beginPath();c.moveTo(X(0),Y(0));
+    for(let i=1;i<n-1;i++)c.quadraticCurveTo(X(i),Y(i),(X(i)+X(i+1))/2,(Y(i)+Y(i+1))/2);c.lineTo(X(n-1),Y(n-1));c.stroke();return}
+  for(let i=0;i<n-1;i++){c.lineWidth=(wAt(i)+wAt(i+1))/2;c.beginPath();c.moveTo(X(i),Y(i));c.lineTo(X(i+1),Y(i+1));c.stroke()}}
+function strokeTo(ctx,s,W){const cw=ctx.canvas.width,ch=ctx.canvas.height;if(!cw||!s.p.length)return;
+  if(scratch.width!==cw||scratch.height!==ch){scratch.width=cw;scratch.height=ch}
+  const k=cw/W;sctx.setTransform(1,0,0,1,0,0);sctx.clearRect(0,0,cw,ch);sctx.setTransform(k,0,0,k,0,0);
+  sctx.fillStyle=sctx.strokeStyle=s.b==='er'?'#000':s.c;drawBrush(sctx,s,W);
+  if(s.b==='pencil'){sctx.setTransform(1,0,0,1,0,0);sctx.globalCompositeOperation='destination-out';sctx.fillStyle=sctx.createPattern(NOISE,'repeat');sctx.fillRect(0,0,cw,ch);sctx.globalCompositeOperation='source-over'}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=s.o;ctx.globalCompositeOperation=s.b==='er'?'destination-out':'source-over';ctx.drawImage(scratch,0,0);ctx.restore()}
+const pageW=P=>P.txt.offsetWidth;
+function rebuild(P){const W=pageW(P);P.cctx.setTransform(1,0,0,1,0,0);P.cctx.clearRect(0,0,P.cache.width,P.cache.height);P.strokes.forEach(s=>strokeTo(P.cctx,s,W))}
+function present(P){const c=P.ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,P.cv.width,P.cv.height);c.drawImage(P.cache,0,0);if(live&&live.P===P)strokeTo(c,live.s,pageW(P))}
+function sizeInk(){const sc=Math.min((window.devicePixelRatio||1)*Z,3);
+  PAGES.forEach(P=>{if(!P.pg)return;const w=P.txt.offsetWidth,h=P.txt.offsetHeight;
+    const cw=Math.round(w*sc),ch=Math.round(h*sc);if(P.cv.width!==cw||P.cv.height!==ch){P.cv.width=P.cache.width=cw;P.cv.height=P.cache.height=ch}
+    loadInk(P);rebuild(P);present(P)})}
+
+/* --- zoom & pan --- */
+const VP=$('vp');let Z=1,TX=0,TY=0;
+function touchMode(){VP.style.touchAction=penOn||Z>1?'none':'pan-y'}
+function clampT(){const w=SP.offsetWidth,h=SP.offsetHeight;TX=Math.min(0,Math.max(w*(1-Z),TX));TY=Math.min(0,Math.max(h*(1-Z),TY))}
+let zT;function applyZ(){clampT();SP.style.transform=Z===1?'':`translate(${TX}px,${TY}px) scale(${Z})`;
+  $('zPct').textContent=Math.round(Z*100)+'%';VP.classList.toggle('zoomed',Z>1);touchMode();clearTimeout(zT);zT=setTimeout(sizeInk,220)}
+function zoomAt(cx,cy,nz){nz=Math.min(6,Math.max(1,nz));const r=SP.getBoundingClientRect(),bx=r.left-TX,by=r.top-TY,ux=(cx-r.left)/Z,uy=(cy-r.top)/Z;
+  Z=nz;TX=cx-bx-ux*Z;TY=cy-by-uy*Z;if(Z===1){TX=TY=0}applyZ()}
+function zoomCenter(f){const r=VP.getBoundingClientRect(),vis=SP.getBoundingClientRect();
+  const cx=(Math.max(r.left,vis.left)+Math.min(r.right,vis.right))/2,cy=(Math.max(r.top,vis.top)+Math.min(r.bottom,vis.bottom,innerHeight))/2;zoomAt(cx,cy,Z*f)}
+function resetZoom(){Z=1;TX=TY=0;applyZ()}
+$('zIn').onclick=()=>zoomCenter(1.4);$('zOut').onclick=()=>zoomCenter(1/1.4);$('zPct').onclick=resetZoom;
+VP.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoomAt(e.clientX,e.clientY,Z*Math.exp(-e.deltaY*.01))}
+  else if(Z>1){e.preventDefault();TX-=e.deltaX;TY-=e.deltaY;applyZ()}},{passive:false});
+['gesturestart','gesturechange'].forEach(t=>VP.addEventListener(t,e=>e.preventDefault()));
+
+/* --- pointers: draw, pan, pinch, two/three-finger taps --- */
+const ptrs=new Map();let pinch=null,pan=null,tap=null,noClick=false,spaceDown=false;
+const pageAt=(x,y)=>PAGES.find(P=>{if(!P.pg)return false;const r=P.cv.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});
+function norm(P,e){const r=P.cv.getBoundingClientRect(),W=r.width;return[(e.clientX-r.left)/W,(e.clientY-r.top)/W]}
+function addPoint(e){const s=live.s,[rx,ry]=norm(live.P,e),pr=D.pressure&&e.pointerType==='pen'&&e.pressure>0?e.pressure:.5;
+  if(s.line){s.p.splice(3,3,rx,ry,pr);return}
+  const n=s.p.length;let x=rx,y=ry;if(n){const k=1-D.sm*.9;x=s.p[n-3]+(rx-s.p[n-3])*k;y=s.p[n-2]+(ry-s.p[n-2])*k}
+  if(n&&Math.hypot(x-s.p[n-3],y-s.p[n-2])<.0008)return;s.p.push(+x.toFixed(5),+y.toFixed(5),+pr.toFixed(3))}
+function holdTimer(){clearTimeout(live.hold);live.hold=setTimeout(()=>{if(!live||live.s.line||live.s.p.length<15)return;const p=live.s.p,m=p.length;
+  live.s.p=[p[0],p[1],p[2],p[m-3],p[m-2],p[m-1]];live.s.line=true;present(live.P);toast('Straight line — keep holding to adjust')},550)}
+function startStroke(e){const P=pageAt(e.clientX,e.clientY);if(!P)return false;inkP=P;
+  const b=D.b,w=D.sz[b]/PX_REF;live={P,id:e.pointerId,t0:Date.now(),type:e.pointerType,lx:e.clientX,ly:e.clientY,s:{v:2,b,c:D.c,o:D.op[b],w,p:[]}};
+  addPoint(e);present(P);holdTimer();return true}
+function endStroke(cancel){if(!live)return;clearTimeout(live.hold);const {P,s}=live;live=null;
+  if(!cancel&&s.p.length){P.strokes.push(s);P.redo=[];strokeTo(P.cctx,s,pageW(P));saveInk(P)}present(P)}
+function wantsDraw(e){if(!penOn||spaceDown)return false;if(e.pointerType==='pen')return true;if(e.pointerType==='mouse')return e.button===0;return !D.pencilOnly}
+VP.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,type:e.pointerType});noClick=false;
+  if(e.pointerType==='pen'&&penOn&&!D.pencilOnly){D.pencilOnly=true;save();drawUI();toast('Apple Pencil detected — Pencil draws, fingers pan and zoom')}
+  const touches=[...ptrs.values()].filter(p=>p.type==='touch');
+  if(e.pointerType==='touch'&&touches.length>=2){
+    if(live&&live.type==='touch'){endStroke(Date.now()-live.t0<300||live.s.p.length<12)}
+    pan=null;const [a,b]=touches;const r=SP.getBoundingClientRect();
+    pinch={d0:Math.hypot(a.x-b.x,a.y-b.y),z0:Z,ux:((a.x+b.x)/2-r.left)/Z,uy:((a.y+b.y)/2-r.top)/Z,bx:r.left-TX,by:r.top-TY};
+    tap=tap||{t0:Date.now(),n:0,moved:false};tap.n=Math.max(tap.n,touches.length);noClick=true;return}
+  if(ptrs.size===1&&wantsDraw(e)){e.preventDefault();try{VP.setPointerCapture(e.pointerId)}catch(_){}startStroke(e);return}
+  if(ptrs.size===1&&(Z>1||spaceDown||e.button===1)){pan={x:e.clientX,y:e.clientY,tx:TX,ty:TY,moved:false}}});
+VP.addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(q){q.x=e.clientX;q.y=e.clientY;if(tap&&Math.hypot(q.x-q.x0,q.y-q.y0)>12)tap.moved=true}
+  if(live&&e.pointerId===live.id){let ev=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!ev.length)ev=[e];ev.forEach(addPoint);
+    if(Math.hypot(e.clientX-live.lx,e.clientY-live.ly)>4){live.lx=e.clientX;live.ly=e.clientY;holdTimer()}present(live.P);return}
+  if(pinch){const t=[...ptrs.values()].filter(p=>p.type==='touch');if(t.length<2)return;const [a,b]=t,d=Math.hypot(a.x-b.x,a.y-b.y);
+    Z=Math.min(6,Math.max(1,pinch.z0*d/pinch.d0));TX=(a.x+b.x)/2-pinch.bx-pinch.ux*Z;TY=(a.y+b.y)/2-pinch.by-pinch.uy*Z;if(Z===1){TX=TY=0}applyZ();return}
+  if(pan&&q){const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(!pan.moved&&Math.hypot(dx,dy)<5)return;
+    if(!pan.moved){pan.moved=true;try{VP.setPointerCapture(e.pointerId)}catch(_){}}noClick=true;TX=pan.tx+dx;TY=pan.ty+dy;applyZ()}});
+function upPtr(e){if(live&&e.pointerId===live.id)endStroke(e.type==='pointercancel'&&Date.now()-live.t0<200);
+  ptrs.delete(e.pointerId);if([...ptrs.values()].filter(p=>p.type==='touch').length<2)pinch=null;if(!ptrs.size){pan=null;
+    if(tap){const ok=!tap.moved&&Date.now()-tap.t0<350;if(ok&&tap.n===2)undo();else if(ok&&tap.n>=3)redo();tap=null}}}
+VP.addEventListener('pointerup',upPtr);VP.addEventListener('pointercancel',upPtr);
+VP.addEventListener('click',e=>{if(noClick||penOn){e.stopPropagation();e.preventDefault();noClick=false}},true);
+addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;
+  if(e.code==='Space'&&!spaceDown){spaceDown=true;VP.classList.add('grab')}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
+  if(penOn&&(e.key==='['||e.key===']')){D.sz[D.b]=Math.min(60,Math.max(1,D.sz[D.b]+(e.key===']'?1:-1)));save();drawUI()}});
+addEventListener('keyup',e=>{if(e.code==='Space'){spaceDown=false;VP.classList.remove('grab')}});
+
+/* --- undo / redo / clear --- */
+const inkTarget=()=>inkP.pg&&isShown(inkP.pg)?inkP:PAGES.find(P=>P.pg&&P.strokes.length)||PAGES[0];
+function undo(){const P=inkTarget(),s=P.strokes.pop();if(!s)return toast('Nothing to undo');P.redo.push(s);saveInk(P);rebuild(P);present(P);toast('Undo')}
+function redo(){const P=inkTarget(),s=P.redo.pop();if(!s)return toast('Nothing to redo');P.strokes.push(s);saveInk(P);rebuild(P);present(P);toast('Redo')}
+$('undoBtn').onclick=undo;$('redoBtn').onclick=redo;
+$('clrBtn').onclick=()=>{const P=inkTarget();if(!P.strokes.length)return;const keep=P.strokes,pg=P.pg;P.strokes=[];P.redo=[];saveInk(P);rebuild(P);present(P);
+  toast(`Page ${pg} cleared — tap here to undo`);$('toast').onclick=()=>{if(P.pg!==pg)return;P.strokes=keep;saveInk(P);rebuild(P);present(P)}};
+
+/* --- brush bar --- */
+const ICON={pen:'<path d="M3 17 C8 7 13 19 21 8" stroke-width="2.2"/>',pencil:'<path d="M3 17 C8 7 13 19 21 8" stroke-width="1.6" stroke-dasharray="2 1.2"/>',
+  nib:'<path d="M3 15 L9 15 M9 15 C11 6 15 6 16 12 L21 12" stroke-width="1"/><path d="M4 14 h4 M10 9 q3-4 5 3" stroke-width="3.2"/>',
+  brush:'<path d="M3 17 C8 7 13 19 21 8" stroke-width="4"/>',marker:'<path d="M3 17 C8 7 13 19 21 8" stroke-width="4.5" opacity=".85"/>',
+  hl:'<path d="M3 15 L21 9" stroke-width="7" opacity=".35" stroke-linecap="butt"/>',er:'<rect x="5" y="7" width="14" height="10" rx="2" stroke-width="1.8" transform="rotate(-25 12 12)"/>'};
+$('brushes').innerHTML=BRUSHES.map(b=>`<button class="bb" data-b="${b.id}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">${ICON[b.id]}</svg><span>${b.name}</span></button>`).join('');
+$('pal').innerHTML=PALETTE.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')+
+  '<label class="sw cpick" title="Any colour"><input type="color" id="cPick" aria-label="Pick any colour"></label>';
+function drawUI(){$('penBtn').classList.toggle('on',penOn);$('penBtn').setAttribute('aria-pressed',penOn);$('drawbar').hidden=!penOn;SP.classList.toggle('pen',penOn);
+  document.querySelectorAll('.bb').forEach(b=>{const on=b.dataset.b===D.b;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('#pal .sw[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c.toLowerCase()===D.c.toLowerCase()));
+  $('cPick').value=D.c;$('cPick').parentElement.style.background=PALETTE.includes(D.c)?'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':D.c;
+  $('szR').value=D.sz[D.b];$('szV').textContent=D.sz[D.b];$('opR').value=Math.round(D.op[D.b]*100);$('opV').textContent=Math.round(D.op[D.b]*100)+'%';
+  $('smR').value=Math.round(D.sm*100);$('smV').textContent=Math.round(D.sm*100)+'%';$('pOnly').checked=D.pencilOnly;$('pPress').checked=D.pressure;
+  $('pal').style.opacity=D.b==='er'?.4:1;touchMode()}
+function penUI(){drawUI()}
+$('penBtn').onclick=()=>{penOn=!penOn;drawUI();if(penOn)toast(D.pencilOnly?'Drawing on — Apple Pencil draws, fingers pan and zoom':'Drawing on — tap ✎ Draw again to go back to tapping words')};
+$('brushes').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;D.b=b.dataset.b;save();drawUI()});
+$('pal').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;D.c=b.dataset.c;if(D.b==='er')D.b='pen';save();drawUI()});
+$('cPick').addEventListener('input',e=>{D.c=e.target.value;if(D.b==='er')D.b='pen';save();drawUI()});
+$('szR').oninput=e=>{D.sz[D.b]=+e.target.value;save();drawUI()};
+$('opR').oninput=e=>{D.op[D.b]=+e.target.value/100;save();drawUI()};
+$('smR').oninput=e=>{D.sm=+e.target.value/100;save();drawUI()};
+$('pOnly').onchange=e=>{D.pencilOnly=e.target.checked;save();drawUI()};
+$('pPress').onchange=e=>{D.pressure=e.target.checked;save()};
 $('visSel').value=st.vis;SP.dataset.vis=st.vis;
 $('visSel').onchange=e=>{st.vis=e.target.value;SP.dataset.vis=st.vis;save()};
 
@@ -724,7 +859,7 @@ function step(d){const p=twoUp()?shown[0]+2*d:curPage+d;if(p<1||p>TOTAL)return;
 $('viewSel').value=st.view||'auto';
 $('viewSel').onchange=e=>{st.view=e.target.value;save();lastTwo=twoUp();renderPage(curPage,true)};
 let sx=null,sy=0;
-SP.addEventListener('touchstart',e=>{if(penOn||e.touches.length>1){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+SP.addEventListener('touchstart',e=>{if(penOn||Z>1||e.touches.length>1){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 SP.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)step(dx>0?1:-1)},{passive:true});
 
