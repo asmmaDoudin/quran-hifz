@@ -227,6 +227,11 @@ canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 
   <div class="rng">
     <b>Repeat a range of ayat · Tasmee' تسميع</b>
+    <div class="row" style="margin-top:10px;align-items:center">
+      <span>Section: <b id="rSecN">none chosen</b></span>
+      <button class="btn g2" id="rSecUse" disabled>Use this section's ayat</button>
+      <span class="count">Changing the section sets the range to its ayat.</span>
+    </div>
     <div class="rgrid" style="margin-top:10px">
       <label>From<span class="pair"><select id="fS"></select><input id="fA" type="number" min="1" value="1" aria-label="From ayah"></span></label>
       <label>To<span class="pair"><select id="tS"></select><input id="tA" type="number" min="1" value="7" aria-label="To ayah"></span></label>
@@ -749,7 +754,7 @@ $('tzSkip').onclick=()=>{if(!Q)return;aud.pause();clearGap();Q.rep=Q.each;next()
 $('tzStop').onclick=stop;
 $('tzPeek').onclick=()=>{SP.querySelectorAll('.w.th').forEach(e=>e.classList.remove('th'))};
 function startTasmee(f,t,sec){play(f,t,1,1,sec||0,'tasmee')}
-function startSection(k,mode){const [a,b]=secPages(k);lockTo(k,true);renderPage(a);$('reader').scrollIntoView({behavior:'smooth'});
+function startSection(k,mode){const [a,b]=secPages(k);lockTo(k,true);useSectionRange(k,true);renderPage(a);$('reader').scrollIntoView({behavior:'smooth'});
   play(firstAyahOnPage(a),lastAyahOnPage(b),mode==='tasmee'?1:st.rep,1,k,mode)}
 function showDone(sec){$('mTitle').textContent=`Section ${sec} complete`;
   $('mSub').textContent='May Allah make it firm in your heart. Mark it as done?';
@@ -763,6 +768,14 @@ function rangeToFields(){const {f,t,each,times}=st.range;
   $('fS').value=surahOf(f);$('fA').value=numOf(f);$('fA').max=SUR[surahOf(f)-1][4];
   $('tS').value=surahOf(t);$('tA').value=numOf(t);$('tA').max=SUR[surahOf(t)-1][4];
   $('eachN').value=each;$('rangeN').value=times}
+/* the chosen section drives the range: Play range and Tasmee' then cover its ayat */
+function updSecRow(){const k=st.lock||0;
+  $('rSecN').textContent=k?`${k} · pages ${secPages(k).join('–')}`:'none chosen (pick one in the Section menu)';
+  $('rSecUse').disabled=!k}
+function useSectionRange(k,quiet){if(!k)return;const [f,t]=secAyahs(k);
+  st.range={show:true,f,t,each:st.range.each,times:st.range.times};save();rangeToFields();markSel();updSecRow();
+  if(!quiet)toast(`Range set to Section ${k}: ${SUR[surahOf(f)-1][1]} ${numOf(f)} → ${SUR[surahOf(t)-1][1]} ${numOf(t)}`)}
+$('rSecUse').onclick=()=>useSectionRange(st.lock);
 function fieldsToRange(){const cl=(s,a)=>ayahId(s,Math.min(Math.max(1,a|0),SUR[s-1][4]));
   let f=cl(+$('fS').value,+$('fA').value),t=cl(+$('tS').value,+$('tA').value);if(t<f)[f,t]=[t,f];
   st.range={show:true,f,t,each:Math.max(1,Math.min(100,+$('eachN').value|0)),times:Math.max(1,Math.min(100,+$('rangeN').value|0))};save();rangeToFields();markSel()}
@@ -946,8 +959,8 @@ $('tzToday').onclick=()=>startSection(todaySec(),'tasmee');
 
 /* ---------- section lock: browse one section at a time ---------- */
 $('secSel').innerHTML='<option value="0">Whole Quran (no lock)</option>'+Array.from({length:NSEC},(_,i)=>{const [a,b]=secPages(i+1);return `<option value="${i+1}">Section ${i+1} · pages ${a}–${b}</option>`}).join('');
-function lockTo(k,silent){st.lock=k;save();$('secSel').value=String(k);if(k&&!silent)toast(`Browsing Section ${k} only (pages ${secPages(k).join('–')})`);if(k)measureSection(k)}
-$('secSel').onchange=e=>{const k=+e.target.value;lockTo(k);if(k)renderPage(secPages(k)[0]);else navUI()};
+function lockTo(k,silent){st.lock=k;save();$('secSel').value=String(k);if(k&&!silent)toast(`Browsing Section ${k} only (pages ${secPages(k).join('–')})`);if(k)measureSection(k);updSecRow()}
+$('secSel').onchange=e=>{const k=+e.target.value;lockTo(k);useSectionRange(k,true);if(k)renderPage(secPages(k)[0]);else navUI()};
 function navUI(){const k=st.lock;let atStart=curPage<=1,atEnd=curPage>=TOTAL;
   if(k){const [a,b]=secPages(k),lo=shown[0]||curPage,hi=shown[shown.length-1]||curPage;atStart=lo<=a;atEnd=hi>=b}
   $('prevPg').disabled=atStart;$('nextPg').disabled=atEnd;
@@ -962,7 +975,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textar
   if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1);if(e.key==='Escape')closeM()});
 $('startBtn').onclick=()=>startSection(todaySec());
 $('doneBtn').onclick=()=>{const k=todaySec();st.done=isDone(k)?st.done.filter(x=>x!==k):[...st.done,k];save();render()};
-$('plan').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){lockTo(+o.dataset.open,true);renderPage(secPages(+o.dataset.open)[0]);$('reader').scrollIntoView({behavior:'smooth'})}});
+$('plan').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){lockTo(+o.dataset.open,true);useSectionRange(+o.dataset.open,true);renderPage(secPages(+o.dataset.open)[0]);$('reader').scrollIntoView({behavior:'smooth'})}});
 $('plan').addEventListener('change',e=>{const c=e.target.closest('[data-done]');if(!c)return;const k=+c.dataset.done;
   st.done=c.checked?[...new Set([...st.done,k])]:st.done.filter(x=>x!==k);save();render()});
 
@@ -1207,7 +1220,7 @@ document.addEventListener('click',e=>{const w=e.target.closest('[data-sw]');if(!
 
 $('simBtn').onclick=()=>{const k=lastK>=0?lastK:firstAyahOnPage(curPage);showTab('lookup');doLookup(k);$('mutashabihat').scrollIntoView({behavior:'smooth'})};
 render();rangeToFields();penUI();
-if(st.lock===undefined)st.lock=Math.ceil(((st.pos&&st.pos.page)||1)/PER);$('secSel').value=String(st.lock);
+if(st.lock===undefined)st.lock=Math.ceil(((st.pos&&st.pos.page)||1)/PER);$('secSel').value=String(st.lock);updSecRow();
 renderPage(Math.min(TOTAL,Math.max(1,(st.pos&&st.pos.page)||1)));
 setTimeout(()=>{measureSection(todaySec());if(st.lock)measureSection(st.lock)},2500);
 addEventListener('online',()=>measureSection(st.lock||todaySec()));
