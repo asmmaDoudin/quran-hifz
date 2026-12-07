@@ -232,6 +232,12 @@ canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
       <button class="btn g2" id="rSecUse" disabled>Use this section's ayat</button>
       <span class="count">Changing the section sets the range to its ayat.</span>
     </div>
+    <div class="row" style="margin-top:8px;align-items:center">
+      <span>Pages: from</span><input id="pgF" type="number" min="1" max="604" value="1" style="width:72px" aria-label="From page">
+      <span>to</span><input id="pgT" type="number" min="1" max="604" value="1" style="width:72px" aria-label="To page">
+      <button class="btn g2" id="pgUse">Use these pages</button>
+      <span class="count">Play range then covers only these pages.</span>
+    </div>
     <div class="rgrid" style="margin-top:10px">
       <label>From<span class="pair"><select id="fS"></select><input id="fA" type="number" min="1" value="1" aria-label="From ayah"></span></label>
       <label>To<span class="pair"><select id="tS"></select><input id="tA" type="number" min="1" value="7" aria-label="To ayah"></span></label>
@@ -240,6 +246,7 @@ canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     </div>
     <div class="row">
       <select id="rMode" aria-label="How to play the range"><option value="listen">Listen</option><option value="tasmee">Tasmee' (recite in the silences)</option></select>
+      <label class="chk"><input type="checkbox" id="rBuild"> Build-up (verse by verse, then chain)</label>
       <button class="btn" id="rPlay">▶ Play range</button>
       <button class="btn g2" id="rPick">Pick on page</button>
       <button class="btn g2" id="rStop">■ Stop</button>
@@ -691,7 +698,7 @@ function playNow(){aud.muted=false;aud.playbackRate=st.spd;
 function startSrc(){loadSrc();playNow()}
 function counter(){if(!Q){$('counter').textContent='';return}
   const s=surahOf(Q.k),a=numOf(Q.k);
-  $('counter').textContent=(isTz()?'Tasmee\' · ':'')+`${SUR[s-1][1]} ${a} · ayah repeat ${Q.rep}/${Q.each}`+(Q.times>1?` · range ${Q.round}/${Q.times}`:'')}
+  $('counter').textContent=(isTz()?'Tasmee\' · ':'')+`${SUR[s-1][1]} ${a} · ayah repeat ${Q.rep}/${Q.each}`+(Q.times>1?` · range ${Q.round}/${Q.times}`:'')+(Q.list?` · build-up ${Q.li+1}/${Q.list.length}`:'')}
 /* length of the current ayah's recording (cached, else from its metadata, else an estimate) */
 function ayahDur(k){return new Promise(res=>{const d=durs()[k];if(d)return res(d);let done=false;
   const fin=v=>{if(done)return;done=true;aud.removeEventListener('loadedmetadata',ok);clearTimeout(to);res(v)};
@@ -715,11 +722,19 @@ function go(){const k=Q.k,tok=++Q.tok;cur=k;clearGap();renderPage(pageOfAyah(k))
   Q.phase='play';startSrc();pill()}
 function next(){if(!Q)return;
   if(Q.rep<Q.each){Q.rep++;if(isTz())return go();aud.currentTime=0;aud.play();counter();return}
-  if(Q.k<Q.t){Q.k++;Q.rep=1;return go()}
-  if(Q.round<Q.times){Q.round++;Q.k=Q.f;Q.rep=1;return go()}
+  if(Q.list){if(Q.li<Q.list.length-1){Q.li++;Q.k=Q.list[Q.li].k;Q.each=Q.list[Q.li].n;Q.rep=1;return go()}
+    if(Q.round<Q.times){Q.round++;Q.li=0;Q.k=Q.list[0].k;Q.each=Q.list[0].n;Q.rep=1;return go()}}
+  else{if(Q.k<Q.t){Q.k++;Q.rep=1;return go()}
+    if(Q.round<Q.times){Q.round++;Q.k=Q.f;Q.rep=1;return go()}}
   const sec=Q.sec,tz=isTz();stop();if(sec)showDone(sec);else toast(tz?'Tasmee\' finished — بارك الله فيك':'Range finished — بارك الله فيك')}
+let buildRange=false;   /* set only while the range panel's Play button starts a play */
+/* build-up (the classic hifz method): verse f x times, then f..f+1 once, then f+2 x times, then f..f+2 once, and so on */
+function buildList(f,t,x){if(t-f>59){toast('Build-up works for up to 60 ayat at a time. Choose a shorter range or fewer pages.');return null}
+  const L=[];for(let i=f;i<=t;i++){L.push({k:i,n:x});if(i>f)for(let j=f;j<=i;j++)L.push({k:j,n:1})}return L}
 function play(f,t,each,times,sec,mode){if(t<f)[f,t]=[t,f];clearGap();
+  const bl=buildRange?buildList(f,t,Math.max(1,each|0)):null;if(buildRange&&!bl)return;
   Q={f,t,each:Math.max(1,each|0),times:Math.max(1,times|0),round:1,k:f,rep:1,sec,mode:mode||'listen',tok:0,phase:'play'};
+  if(bl){Q.list=bl;Q.li=0;Q.k=bl[0].k;Q.each=bl[0].n}
   if(isTz()){/* unlock audio on iPhone/iPad while we still have the tap, so the recitation can start after the silence */
     aud.muted=true;aud.src=audioUrls(f)[0];const pr=aud.play();if(pr)pr.then(()=>{if(Q&&Q.phase!=='play')aud.pause()}).catch(()=>{});
     toast(st.tz.order==='gap-first'?'Tasmee\': recite each ayah in the silence, then listen to check':'Tasmee\': listen, then recite the ayah in the silence')}
@@ -776,14 +791,23 @@ function useSectionRange(k,quiet){if(!k)return;const [f,t]=secAyahs(k);
   st.range={show:true,f,t,each:st.range.each,times:st.range.times};save();rangeToFields();markSel();updSecRow();
   if(!quiet)toast(`Range set to Section ${k}: ${SUR[surahOf(f)-1][1]} ${numOf(f)} → ${SUR[surahOf(t)-1][1]} ${numOf(t)}`)}
 $('rSecUse').onclick=()=>useSectionRange(st.lock);
+/* a page range: the range covers the ayat on those pages (build-up then runs page by page) */
+function usePages(a,b,quiet){a=Math.max(1,Math.min(TOTAL,a|0)||1);b=Math.max(a,Math.min(TOTAL,b|0)||a);
+  const f=firstAyahOnPage(a),t=lastAyahOnPage(b);
+  st.range={show:true,f,t,each:st.range.each,times:st.range.times};save();rangeToFields();markSel();
+  $('pgF').value=a;$('pgT').value=b;
+  if(!quiet)toast(`Range set to pages ${a}–${b}: ${SUR[surahOf(f)-1][1]} ${numOf(f)} → ${SUR[surahOf(t)-1][1]} ${numOf(t)}`)}
+$('pgUse').onclick=()=>usePages(+$('pgF').value,+$('pgT').value);
+$('pgF').value=Math.max(1,curPage);$('pgT').value=Math.max(1,curPage);
 function fieldsToRange(){const cl=(s,a)=>ayahId(s,Math.min(Math.max(1,a|0),SUR[s-1][4]));
   let f=cl(+$('fS').value,+$('fA').value),t=cl(+$('tS').value,+$('tA').value);if(t<f)[f,t]=[t,f];
   st.range={show:true,f,t,each:Math.max(1,Math.min(100,+$('eachN').value|0)),times:Math.max(1,Math.min(100,+$('rangeN').value|0))};save();rangeToFields();markSel()}
 ['fS','fA','tS','tA','eachN','rangeN'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='fS')$('fA').value=1;if(id==='tS')$('tA').value=SUR[+$('tS').value-1][4];fieldsToRange()}));
 let pick=0;
 $('rPick').onclick=()=>{pick=1;$('rPick').classList.add('on');toast('Tap the FIRST ayah of your range on the page');$('reader').scrollIntoView({behavior:'smooth'})};
-$('rPlay').onclick=()=>{fieldsToRange();const {f,t,each,times}=st.range;play(f,t,each,times,0,$('rMode').value);$('tools').scrollIntoView({behavior:'smooth'})};
+$('rPlay').onclick=()=>{fieldsToRange();const {f,t,each,times}=st.range;buildRange=!!st.build;try{play(f,t,each,times,0,$('rMode').value)}finally{buildRange=false};$('tools').scrollIntoView({behavior:'smooth'})};
 $('rStop').onclick=stop;
+$('rBuild').checked=!!st.build;$('rBuild').onchange=e=>{st.build=e.target.checked;save()};
 SP.addEventListener('click',e=>{const el=e.target.closest('[data-k]');if(!el)return;const k=+el.dataset.k;
   const amk=e.target.closest('.am');
   if(pick===1){st.range.f=k;st.range.t=k;pick=2;markSel();rangeToFields();toast('Now tap the LAST ayah');return}
