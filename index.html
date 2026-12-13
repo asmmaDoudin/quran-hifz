@@ -27,40 +27,15 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;padding-bottom:env(safe-area-inset-bottom);background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
-header.top{background:var(--em);color:#fff;padding:calc(16px + env(safe-area-inset-top)) env(safe-area-inset-right) 16px env(safe-area-inset-left)}
-header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{margin:0;font-size:20px;font-weight:600}
-header .ar{font-family:Amiri,serif;font-size:26px;color:#f3d999}
-.today{background:var(--em);color:#fff;padding:6px 0 32px}
-.tcard{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
-.tcard h2{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:4px 0 8px;text-wrap:balance}
-.tcard p{margin:0;color:#d4e6df}
-.ribbon{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:18px}
-.bar{height:10px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden;margin:10px 0 6px}
-.bar i{display:block;height:100%;background:var(--gold)}
-.btn{font:600 15px Inter,sans-serif;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--gold);color:#1a1200;white-space:nowrap}
-.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
-.btn.g2{background:transparent;color:var(--em);border:1px solid var(--line)}
-:root:not([data-theme=light]) .btn.g2{color:light-dark(var(--em),#8fd3bf)}
-.btn.on,.btn.g2.on,:root:not([data-theme=light]) .btn.g2.on{background:var(--em);color:#fff;border-color:var(--em)}
 .btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
-section.band{padding:28px 0;border-bottom:1px solid var(--line)}
-h3{font-size:22px;margin:0 0 12px}
 select,input{font:16px Inter,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
-/* range panel */
-.rng{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;background:var(--em2)}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.rgrid label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px}
 .count{font-weight:600;color:var(--em);font-size:15px}
 :root:not([data-theme=light]) .count{color:light-dark(var(--em),#8fd3bf)}
 /* mushaf */
-.tools{top:env(safe-area-inset-top);display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px 12px 0 0;border-bottom:0;background:var(--bg);position:sticky;top:0;z-index:5}
 .tools>*{flex:none}.tools .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
 .sw{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .sw.on{outline:3px solid var(--gold);outline-offset:1px}
-.book{background:var(--paper);border:1px solid var(--line);border-radius:0 0 12px 12px;padding:clamp(8px,2.4vw,22px)}
 .spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);direction:rtl;max-width:1180px;margin:0 auto;box-shadow:0 8px 24px rgba(0,0,0,.14)}
 .spread.one{grid-template-columns:minmax(0,1fr);max-width:720px;box-shadow:none}
 .page{border:3px solid var(--em);padding:4px;background:var(--paper);position:relative}
@@ -99,30 +74,17 @@ canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 .spread.pen canvas.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
 .pfoot{text-align:center;font-family:Amiri,serif;color:var(--em);margin-top:6px;border-top:1px solid var(--gold);padding-top:2px}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:1180px;margin:12px auto 0}
-.nav .lbl{font-weight:600;text-align:center;font-size:14px}
 .navc{display:grid;gap:4px;justify-items:center;text-align:center}.navc select{max-width:100%}
 .stime{font-size:13px;color:var(--mute)}
 .btn:disabled{opacity:.35;cursor:default}
 .ptime{font-size:13px;color:var(--em);font-weight:600}:root:not([data-theme=light]) .ptime{color:light-dark(var(--em),#8fd3bf)}
 .note{font-size:14px;color:var(--mute);margin:10px 0 0}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--em);color:#fff;padding:10px 16px;border-radius:10px;z-index:8;display:none;max-width:92vw;text-align:center}
-.plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.sec{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px;background:var(--bg)}
-.sec.cur{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 40%,transparent)}
-.sec.dn{background:var(--em2)}
-.sec b{font-size:16px}.sec small{color:var(--mute);font-size:13px}
-.sec .lnr{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.sec label{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
-.sec input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--done)}
-.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.set label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:9;padding:16px}
 .modal.show{display:grid}
 .mbox{background:var(--bg);border-radius:16px;max-width:440px;width:100%;padding:26px;border-top:6px solid var(--gold);text-align:center}
 .mbox .ar{font-family:Amiri,serif;font-size:28px;color:var(--em);margin:0}
 .mbox h4{font-size:24px;margin:8px 0}
-.mtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}.mtabs>*{flex:none}
-.mpanel{border:1px solid var(--line);border-radius:14px;padding:16px}
 .mform{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end}
 .mform label{display:grid;gap:6px;font-size:14px;color:var(--mute)}.mform .wide{grid-column:1/-1}
 .mform .chk{display:flex;gap:8px;align-items:center;grid-column:1/-1}.mform .chk input{width:20px;height:20px;min-height:0;accent-color:var(--em)}
@@ -147,9 +109,7 @@ canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 .sm2{min-height:36px;padding:4px 10px;font-size:13px}.mmore{margin-top:10px}.mmore[hidden]{display:none}
 .mset{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 16px}.mset summary{cursor:pointer;font-weight:600;min-height:28px}
 .mpanel[hidden]{display:none}
-@media(max-width:700px){.tcard{grid-template-columns:1fr}.tools .sep{display:none}}
 @media(max-height:500px){.toolwrap{position:static!important}}
-.toolwrap{position:sticky;top:env(safe-area-inset-top);z-index:5}.toolwrap .tools{position:static}
 .zb{min-width:44px;padding:8px 10px}
 .drawbar{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;align-items:center;padding:8px 10px;border:1px solid var(--line);border-bottom:0;background:var(--bg);scrollbar-width:thin}
 .drawbar[hidden]{display:none}.drawbar>*{flex:none}.drawbar .sep{width:1px;height:34px;background:var(--line)}
@@ -197,81 +157,260 @@ canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ================= iOS-style app shell (overrides the older page styles above) ================= */
+:root{
+--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,system-ui,"Segoe UI",sans-serif;
+--gbg:light-dark(#f2f2f7,#000);          /* grouped background */
+--card:light-dark(#ffffff,#1c1c1e);
+--card2:light-dark(#f2f2f7,#2c2c2e);
+--bg:var(--card);
+--ink:light-dark(#000,#fff);
+--mute:light-dark(#6c6c70,#98989f);
+--sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.6));
+--line:var(--sep);
+--em:#0b6e57;--emx:light-dark(#0b6e57,#34c79e);
+--tint:light-dark(rgba(11,110,87,.11),rgba(52,199,158,.16));
+--em2:var(--tint);
+--gold:#c4952f;
+--tabh:calc(56px + env(safe-area-inset-bottom));
+--side:0px}
+body{background:var(--gbg);font:17px/1.45 var(--sys);-webkit-font-smoothing:antialiased;padding:0}
+button,select,input{font-family:var(--sys)}
+
+/* views */
+.views{padding:0 0 calc(var(--tabh) + 24px);margin-inline-start:var(--side)}
+.view{display:none;max-width:980px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.view.on{display:block;animation:vin .22s ease-out}
+@keyframes vin{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+#v-read{max-width:1240px;padding-top:env(safe-area-inset-top)}
+.anchor{display:block;height:0}
+.lt{padding:18px 4px 6px}
+.lt h1{font:700 34px/1.1 var(--sys);letter-spacing:.2px;margin:2px 0 0}
+.eyebrow{margin:0;font:600 13px var(--sys);text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+.gh{font:600 13px var(--sys);text-transform:uppercase;letter-spacing:.5px;color:var(--mute);margin:26px 16px 8px;display:flex;gap:8px;align-items:baseline}
+.gh-sub{text-transform:none;letter-spacing:0;font-weight:400}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;border:0}
+.foot{font-size:13px;color:var(--mute);margin:8px 0 0;line-height:1.4}
+.gfoot{margin:8px 16px 0}
+.about{margin-top:28px}
+
+/* tab bar (phone) → sidebar (iPad / desktop) */
+.tabbar{position:fixed;z-index:11;left:0;right:0;bottom:0;height:var(--tabh);padding:0 0 env(safe-area-inset-bottom);display:flex;justify-content:space-around;align-items:stretch;
+  background:light-dark(rgba(249,249,249,.86),rgba(22,22,24,.86));-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep)}
+.tabbar .brand{display:none}
+.tab{flex:1;display:grid;justify-items:center;align-content:center;gap:2px;background:none;border:0;color:var(--mute);font:500 10.5px var(--sys);cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+.tab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--emx)}
+.tab.on svg{stroke-width:2.1}
+@media(min-width:1000px){
+  :root{--tabh:0px;--side:232px}
+  .tabbar{top:0;right:auto;width:var(--side);height:auto;flex-direction:column;justify-content:flex-start;gap:2px;padding:calc(18px + env(safe-area-inset-top)) 12px 18px;border-top:0;border-right:.5px solid var(--sep);background:light-dark(rgba(242,242,247,.92),rgba(18,18,20,.92))}
+  .tabbar .brand{display:grid;padding:6px 10px 18px}.brand b{font:700 22px var(--sys)}.brand .ar{font:20px Amiri,serif;color:var(--gold)}
+  .tab{display:flex;justify-content:flex-start;gap:12px;font:500 16px var(--sys);color:var(--ink);padding:8px 12px;border-radius:10px;flex:none}
+  .tab svg{width:22px;height:22px;color:var(--emx)}
+  .tab.on{background:var(--em);color:#fff}.tab.on svg{color:#fff}
+}
+
+/* buttons */
+.btn{font:600 16px var(--sys);border:0;border-radius:12px;padding:11px 18px;min-height:44px;background:var(--em);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;white-space:nowrap;transition:transform .12s,opacity .12s;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn.g2,.btn.tint{background:var(--tint);color:var(--emx);border:0}
+.btn.light{background:#fff;color:var(--em)}
+.btn.glass,.btn.ghost{background:rgba(255,255,255,.18);color:#fff;border:0}
+.btn.on,.btn.g2.on{background:var(--em);color:#fff}
+.btn.wide{width:100%;margin-top:14px}
+.btn.big{flex:1;min-height:52px;font-size:17px;border-radius:14px}
+.btn .i,.i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sm2{min-height:34px;padding:5px 12px;font-size:14px;border-radius:10px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btncol{display:grid;gap:8px;margin-top:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.cta{display:flex;gap:10px;margin:24px 0 8px}
+.btn:focus-visible,.tab:focus-visible,.tb:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--emx) 55%,transparent);outline-offset:2px}
+
+/* inputs */
+select,input{font:17px var(--sys);padding:7px 10px;border-radius:9px;border:0;background:var(--card2);color:var(--ink);min-height:38px}
+select{appearance:none;-webkit-appearance:none;padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+input[type=number]{width:84px;text-align:center}
+.switch{appearance:none;-webkit-appearance:none;width:51px!important;height:31px!important;min-height:0!important;border-radius:16px;background:light-dark(#e9e9ea,#39393d);position:relative;cursor:pointer;flex:none;padding:0;transition:background .2s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.switch:checked{background:#34c759}.switch:checked::after{transform:translateX(20px)}
+
+/* inset grouped list rows */
+.list{padding:0 0 0 16px}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:6px 16px 6px 0;border-bottom:.5px solid var(--sep);font-size:17px;color:var(--ink);cursor:default}
+.list .lrow:last-child,.card>.lrow:last-of-type{border-bottom:0}
+.lrow>span:first-child{display:grid}
+.lrow small{font-size:13px;color:var(--mute)}
+.lrow select,.lrow input:not(.switch){max-width:62%}
+.lrow.link{width:100%;background:none;border-left:0;border-right:0;border-top:0;font:17px var(--sys);text-align:left;color:var(--emx);cursor:pointer}
+.chev{color:var(--mute)}
+.pair{display:flex;gap:6px;align-items:center}.pair select{max-width:190px}.pair input{width:70px}
+
+/* segmented control */
+.segctl{display:flex;background:var(--card2);border-radius:10px;padding:2px;gap:2px;margin-bottom:12px}
+.segctl button{flex:1;border:0;background:none;color:var(--ink);font:500 14px var(--sys);padding:7px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;min-height:34px}
+.segctl button.on{background:light-dark(#fff,#636366);box-shadow:0 2px 6px rgba(0,0,0,.12);font-weight:600}
+.segctl.scroll{overflow-x:auto;scrollbar-width:none;margin:8px 0 14px}.segctl.scroll::-webkit-scrollbar{display:none}
+.segctl.scroll button{flex:1 0 auto}
+.scope{display:none}.scope.on{display:block}
+.scope .lrow:last-child{border-bottom:0}
+.range-now{margin:10px 0 0;padding-top:10px;border-top:.5px solid var(--sep);font-size:15px;color:var(--mute)}
+.range-now b{color:var(--ink)}
+
+/* today */
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 22px 20px;color:#fff;margin-top:6px;
+  background:radial-gradient(120% 140% at 100% 0%,#1d9a78 0%,transparent 55%),linear-gradient(160deg,#0f7d63,#07402f);box-shadow:0 12px 30px rgba(7,64,47,.28)}
+.hero::after{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border-radius:50%;border:28px solid rgba(255,255,255,.06)}
+.hero-ar{margin:0;font:22px Amiri,serif;color:#f3d999}
+.hero h2{font:700 34px/1.1 var(--sys);margin:8px 0 6px}
+.hero p{margin:0;color:rgba(255,255,255,.82);font-size:15px}
+.hero .hero-time{margin-top:6px;color:#f3d999;font-weight:600}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.prog-top{display:flex;align-items:baseline;gap:10px}.prog-top b{font:700 28px var(--sys);color:var(--emx)}.prog-top span{color:var(--mute);font-size:15px}
+.bar{height:8px;background:var(--card2);border-radius:5px;overflow:hidden;margin:10px 0 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--em),#34c79e);border-radius:5px}
+.warn{margin:10px 0 0;font-size:14px;color:#c47d12}.warn:empty{display:none}
+
+/* plan list */
+.plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.sec{background:var(--card);border:0;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center}
+.sec .num{grid-row:1/3;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--sys);background:var(--card2);color:var(--ink)}
+.sec.dn .num{background:#34c759;color:#fff}
+.sec.cur{box-shadow:0 0 0 2px var(--gold)}.sec.cur .num{background:var(--gold);color:#fff}
+.sec.dn{background:var(--card)}
+.sec b{font:600 16px var(--sys)}.sec small{color:var(--mute);font-size:13px}
+.sec .meta{font-size:13px;color:var(--mute)}
+.sec .acts{grid-row:1/3;grid-column:3;display:flex;gap:6px;align-items:center}
+.sec .chk{width:28px;height:28px;min-height:0;appearance:none;-webkit-appearance:none;border-radius:50%;border:2px solid var(--sep);background:none;cursor:pointer;padding:0;position:relative}
+.sec .chk:checked{background:#34c759;border-color:#34c759}
+.sec .chk:checked::after{content:"";position:absolute;left:8px;top:3px;width:7px;height:13px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.sec .open{border:0;background:var(--tint);color:var(--emx);font:600 14px var(--sys);border-radius:16px;padding:6px 12px;cursor:pointer;min-height:32px}
+.ptime{font-size:13px;color:var(--emx);font-weight:500}
+
+/* mushaf */
+.toolwrap{position:sticky;top:0;z-index:6;padding-top:env(safe-area-inset-top);margin:0 calc(-1*max(16px,env(safe-area-inset-left)));background:light-dark(rgba(242,242,247,.88),rgba(0,0,0,.85));-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep)}
+.tools{position:static;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;padding:8px 16px;border:0;background:none;border-radius:0}
+.tools::-webkit-scrollbar{display:none}
+.tb{font:600 15px var(--sys);border:0;border-radius:18px;padding:7px 14px;min-height:36px;background:var(--card);color:var(--emx);cursor:pointer;white-space:nowrap;flex:none}
+.tb.on,.tb[aria-pressed=true]{background:var(--em);color:#fff}
+.tb:disabled{opacity:.35}
+.tools .sep,.drawbar .sep{width:.5px;height:24px;background:var(--sep);margin:0 2px}
+.seg.zoom{display:flex;background:var(--card);border-radius:18px;flex:none}.seg.zoom .tb{background:none;min-width:40px;padding:7px 10px}
+.tsel{min-height:36px;font:500 15px var(--sys);background-color:var(--card);border-radius:18px;padding:6px 30px 6px 14px;flex:none}
+.drawbar{border:0;background:none;padding:6px 16px 8px}
+.bb{border:0;background:var(--card);border-radius:12px}
+.book{background:transparent;border:0;border-radius:0;padding:14px 0 0}
+.spread{box-shadow:0 10px 30px rgba(0,0,0,.14);border-radius:6px;overflow:hidden}
+.spread.one{box-shadow:0 6px 20px rgba(0,0,0,.10)}
+.nav{margin:14px auto 0;max-width:1180px}
+.navb{background:var(--card);min-width:96px}
+.navc select{max-width:260px}
+.lbl{font:600 14px var(--sys)}.stime{font-size:13px;color:var(--mute)}
+.playline{text-align:center;min-height:22px;margin-top:6px}
+.count{font:600 14px var(--sys);color:var(--emx)}
+.tips{margin:16px auto 0;max-width:1180px;background:var(--card);border-radius:14px;padding:12px 16px;font-size:15px;color:var(--mute)}
+.tips summary{cursor:pointer;font-weight:600;color:var(--ink)}.tips ul{margin:10px 0 2px;padding-left:20px}.tips li{margin:4px 0}.tips b{color:var(--ink)}
+
+/* search */
+.searchbox{width:100%;font:22px Amiri,serif;min-height:48px;border-radius:12px;padding:8px 14px}
+.mform{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px;align-items:end}
+.mform label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.mform .chk{display:flex;gap:10px;align-items:center;grid-column:1/-1;font-size:15px;color:var(--ink)}
+.mform .wide{grid-column:1/-1}
+.mpanel{border:0;padding:16px}
+.mset{margin-top:14px}.mset summary{cursor:pointer;font-weight:600;min-height:28px}
+.mrow{border-top:.5px solid var(--sep)}
+.mrow.base{background:var(--tint)}
+.rc{border:.5px solid var(--sep);background:var(--card)}
+.rbtn:hover,.pbtn:hover{background:var(--tint)}
+
+/* sheets, modal, pill, toast */
+.modal{background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.mbox{background:var(--card);border-radius:22px;border-top:0;padding:26px 22px 20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.mbox .ar{color:var(--gold)}.mbox h4{font:700 22px var(--sys)}
+.ws{background:var(--card);border:0;border-radius:20px 20px 0 0;z-index:15;box-shadow:0 -8px 40px rgba(0,0,0,.25);padding-top:6px}
+.ws .grab{width:36px;height:5px;border-radius:3px;background:var(--sep);margin:2px auto 8px}
+.wshead{background:var(--card);top:-6px}
+.xbtn{width:30px;height:30px;border-radius:50%;border:0;background:var(--card2);color:var(--mute);font-size:14px;cursor:pointer;flex:none}
+.wsacts{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:12px;padding-bottom:2px}.wsacts .btn{flex:none;min-height:40px;padding:8px 14px;font-size:15px}
+.wc{border:0;background:var(--card2)}
+.tzpill{bottom:calc(var(--tabh) + 10px);background:light-dark(rgba(255,255,255,.92),rgba(44,44,46,.92));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:0;border-radius:20px;box-shadow:0 10px 34px rgba(0,0,0,.22)}
+.tzpill::before{content:"";position:absolute;left:16px;right:16px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--em)}.tzpill.gap::before{background:var(--gold)}
+.tzrow span{color:var(--emx)}
+.toast{bottom:calc(var(--tabh) + 14px);background:light-dark(rgba(28,28,30,.92),rgba(235,235,245,.94));color:light-dark(#fff,#000);border-radius:14px;padding:11px 18px;font-size:15px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pvbar{background:var(--em)}
+
+@media(max-width:560px){
+  .lt h1{font-size:30px}.hero h2{font-size:28px}
+  .hero-actions .btn{flex:1 1 auto}
+  .lrow select,.lrow input:not(.switch){max-width:58%}
+  .pair select{max-width:130px}
+  .navb{min-width:0;padding:7px 12px}
+}
+@media print{.tabbar,.toolwrap,.tips{display:none!important}.views{margin:0;padding:0}}
+/* polish */
+.prog-top{flex-direction:column;align-items:flex-start;gap:2px}
+.chev{white-space:nowrap;flex:none}
+.nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.navc{min-width:0}.navc select{width:100%;max-width:300px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><h1>Quran Hifz Planner</h1><span class="ar">مصحف المدينة المنورة</span></div></header>
+<div class="app">
+<nav class="tabbar" id="tabbar" aria-label="Main">
+  <div class="brand"><b>Quran Hifz</b><span class="ar">مصحف المدينة</span></div>
+  <button class="tab" data-v="today"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Today</span></button>
+  <button class="tab" data-v="read"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/></svg><span>Mushaf</span></button>
+  <button class="tab" data-v="practice"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Practice</span></button>
+  <button class="tab" data-v="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><span>Search</span></button>
+  <button class="tab" data-v="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>Settings</span></button>
+</nav>
 
-<div class="today"><div class="wrap tcard">
-  <div>
-    <p id="tDate">Today</p>
+<main class="views">
+
+<!-- ================= TODAY ================= -->
+<section class="view" id="v-today" data-view="today">
+  <header class="lt"><p class="eyebrow" id="tDate">Today</p><h1>Today</h1></header>
+  <div class="hero">
+    <p class="ar hero-ar">مصحف المدينة المنورة</p>
     <h2 id="tTitle">Section 1</h2>
     <p id="tSub">Pages 1–10</p>
-    <p id="tTime" style="margin-top:6px;color:#f3d999;font-weight:600"></p>
-    <div class="row">
-      <button class="btn" id="startBtn">Start today's section</button>
-      <button class="btn ghost" id="tzToday">🎙 Tasmee'</button>
-      <button class="btn ghost" id="doneBtn">Mark as done</button>
+    <p class="hero-time" id="tTime"></p>
+    <div class="hero-actions">
+      <button class="btn light" id="startBtn"><svg viewBox="0 0 24 24" class="i"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>Listen</button>
+      <button class="btn glass" id="tzToday"><svg viewBox="0 0 24 24" class="i"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Tasmee'</button>
+      <button class="btn glass" id="doneBtn">Mark as done</button>
     </div>
   </div>
-  <div class="ribbon">
-    <div style="display:flex;justify-content:space-between"><span>Progress</span><b id="pct">0%</b></div>
+
+  <h3 class="gh">Progress</h3>
+  <div class="card prog">
+    <div class="prog-top"><b id="pct">0%</b><span id="pTxt"></span></div>
     <div class="bar"><i id="pbar" style="width:0"></i></div>
-    <p id="pTxt" style="font-size:14px">0 of 61 sections done</p>
-    <p id="behind" style="font-size:14px;color:#f3d999;margin-top:6px"></p>
-  </div>
-</div></div>
-
-<section class="band"><div class="wrap">
-  <h3 id="reader">Mushaf</h3>
-
-  <div class="rng">
-    <b>Repeat a range of ayat · Tasmee' تسميع</b>
-    <div class="row" style="margin-top:10px;align-items:center">
-      <span>Section: <b id="rSecN">none chosen</b></span>
-      <button class="btn g2" id="rSecUse" disabled>Use this section's ayat</button>
-      <span class="count">Changing the section sets the range to its ayat.</span>
-    </div>
-    <div class="row" style="margin-top:8px;align-items:center">
-      <span>Pages: from</span><input id="pgF" type="number" min="1" max="604" value="1" style="width:72px" aria-label="From page">
-      <span>to</span><input id="pgT" type="number" min="1" max="604" value="1" style="width:72px" aria-label="To page">
-      <button class="btn g2" id="pgUse">Use these pages</button>
-      <span class="count">Play range then covers only these pages.</span>
-    </div>
-    <div class="rgrid" style="margin-top:10px">
-      <label>From<span class="pair"><select id="fS"></select><input id="fA" type="number" min="1" value="1" aria-label="From ayah"></span></label>
-      <label>To<span class="pair"><select id="tS"></select><input id="tA" type="number" min="1" value="7" aria-label="To ayah"></span></label>
-      <label>Repeat each ayah<input id="eachN" type="number" min="1" max="100" value="3"></label>
-      <label>Repeat the whole range<input id="rangeN" type="number" min="1" max="100" value="5"></label>
-    </div>
-    <div class="row">
-      <select id="rMode" aria-label="How to play the range"><option value="listen">Listen</option><option value="tasmee">Tasmee' (recite in the silences)</option></select>
-      <label class="chk"><input type="checkbox" id="rBuild"> Build-up (verse by verse, then chain)</label>
-      <button class="btn" id="rPlay">▶ Play range</button>
-      <button class="btn g2" id="rPick">Pick on page</button>
-      <button class="btn g2" id="rStop">■ Stop</button>
-      <span class="count" id="counter"></span>
-    </div>
-    <div class="row tzset">
-      <b style="font-size:14px">Tasmee' settings</b>
-      <label>Order <select id="tzOrder"><option value="gap-first">Silence, then recitation</option><option value="play-first">Recitation, then silence</option></select></label>
-      <label>Silence length <select id="tzFactor"><option value="0.5">0.5× (half the ayah)</option><option value="0.75">0.75× the ayah</option><option value="1">Same as the ayah</option><option value="1.25">1.25× the ayah</option><option value="1.5">1.5× the ayah</option><option value="2">2× the ayah</option><option value="3">3× the ayah</option><option value="4">4× the ayah</option></select></label>
-      <label class="chk"><input type="checkbox" id="tzHide"> Hide the ayah while I recite</label>
-    </div>
+    <p class="warn" id="behind"></p>
   </div>
 
+  <h3 class="gh">Your plan <span class="gh-sub" id="planSub"></span></h3>
+  <div class="plan" id="plan"></div>
+</section>
+
+<!-- ================= MUSHAF ================= -->
+<section class="view" id="v-read" data-view="read">
+  <span id="reader" class="anchor"></span>
   <div class="toolwrap">
   <div class="tools" id="tools">
-    <button class="btn g2" id="playBtn">▶ Play</button>
-    <button class="btn g2" id="tzBtn" title="Tasmee': recite each ayah in the silence, then hear it">🎙 Tasmee'</button>
+    <button class="tb" id="playBtn">▶ Play</button>
+    <button class="tb" id="tzBtn" title="Tasmee': recite each ayah in the silence, then hear it">🎙 Tasmee'</button>
     <span class="sep"></span>
-    <button class="btn g2" id="penBtn" aria-pressed="false">✎ Draw</button>
+    <button class="tb" id="penBtn" aria-pressed="false">✎ Draw</button>
     <span class="sep"></span>
-    <button class="btn g2 zb" id="zOut" aria-label="Zoom out">−</button><button class="btn g2 zb" id="zPct" title="Tap to fit the page">100%</button><button class="btn g2 zb" id="zIn" aria-label="Zoom in">+</button>
+    <div class="seg zoom"><button class="tb zb" id="zOut" aria-label="Zoom out">−</button><button class="tb zb" id="zPct" title="Tap to fit the page">100%</button><button class="tb zb" id="zIn" aria-label="Zoom in">+</button></div>
     <span class="sep"></span>
-    <button class="btn g2" id="simBtn" title="Find verses similar to the ayah you last tapped">≈ Similar verses</button>
-    <select id="viewSel" aria-label="Page layout"><option value="auto">Pages: automatic</option><option value="two">Two pages (book)</option><option value="one">One page</option></select>
-    <select id="visSel" aria-label="Text visibility"><option value="show">Text: show</option><option value="faint">Text: faint (for tracing)</option><option value="hide">Text: hidden (test yourself)</option></select>
+    <select id="visSel" class="tsel" aria-label="Text visibility"><option value="show">Text: show</option><option value="faint">Text: faint (trace)</option><option value="hide">Text: hidden (test)</option></select>
+    <select id="viewSel" class="tsel" aria-label="Page layout"><option value="auto">Layout: auto</option><option value="two">Two pages</option><option value="one">One page</option></select>
+    <button class="tb" id="simBtn" hidden>≈ Similar</button>
   </div>
   <div class="drawbar" id="drawbar" hidden>
     <div class="brushes" id="brushes" role="group" aria-label="Brushes"></div>
@@ -282,66 +421,127 @@ canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     <label class="sl">Opacity <b id="opV"></b><input type="range" id="opR" min="5" max="100"></label>
     <label class="sl">Streamline <b id="smV"></b><input type="range" id="smR" min="0" max="95"></label>
     <span class="sep"></span>
-    <label class="tg"><input type="checkbox" id="pOnly"> Apple Pencil only</label>
+    <label class="tg"><input type="checkbox" id="pOnly"> Pencil only</label>
     <label class="tg"><input type="checkbox" id="pPress"> Pressure</label>
     <span class="sep"></span>
-    <button class="btn g2" id="undoBtn" title="Undo (two-finger tap)">↶ Undo</button><button class="btn g2" id="redoBtn" title="Redo (three-finger tap)">↷ Redo</button><button class="btn g2" id="clrBtn">Clear page</button>
+    <button class="tb" id="undoBtn" title="Undo (two-finger tap)">↶</button><button class="tb" id="redoBtn" title="Redo (three-finger tap)">↷</button><button class="tb" id="clrBtn">Clear page</button>
   </div>
   </div>
   <div class="book">
     <div class="vp" id="vp"><div class="spread" id="spread"><div class="page" id="pgR"></div><div class="page" id="pgL"></div></div></div>
     <div class="nav">
-      <button class="btn g2" id="nextPg">‹ Next</button>
-      <div class="navc"><select id="secSel" aria-label="Section to browse"></select><span class="lbl" id="rLbl">Page 1</span><span class="stime" id="secTime"></span></div>
-      <button class="btn g2" id="prevPg">Previous ›</button>
+      <button class="tb navb" id="nextPg">‹ Next</button>
+      <div class="navc"><select id="secSel" class="tsel" aria-label="Section to browse"></select><span class="lbl" id="rLbl">Page 1</span><span class="stime" id="secTime"></span></div>
+      <button class="tb navb" id="prevPg">Previous ›</button>
     </div>
+    <div class="playline"><span class="count" id="counter"></span></div>
   </div>
-  <p class="note">Tap any word to find it, or a phrase, across the Quran, see similar verses, recite, or export. Tap an ayah's number circle to recite from it. Turn on ✎ Draw to write or trace with seven brushes (pen, pencil, qalam, brush, marker, highlighter, eraser); pinch to zoom, two fingers to move, two-finger tap to undo, three-finger tap to redo, and hold at the end of a stroke to make it straight. Your writing is saved for each page. Set the text to faint to trace over it, or hidden to test your memory. On a wide screen, or a phone turned sideways, the Mushaf opens as two pages like a printed copy; swipe or use Next to turn pages.</p>
-</div></section>
+  <details class="tips">
+    <summary>Tips</summary>
+    <ul>
+      <li><b>Tap a word</b> to find it or a phrase across the Quran, see similar verses, recite, or export.</li>
+      <li><b>Tap an ayah's number</b> to recite from there.</li>
+      <li><b>✎ Draw</b> gives seven brushes. Pinch to zoom, two fingers to move, two-finger tap to undo, three-finger tap to redo, hold at the end of a stroke to straighten it. Writing is saved per page.</li>
+      <li><b>Text: faint</b> lets you trace over the words; <b>hidden</b> tests your memory.</li>
+      <li>On a wide screen or a phone turned sideways, two pages open like a printed copy. Swipe to turn pages.</li>
+    </ul>
+  </details>
+</section>
 
-<section class="band"><div class="wrap">
-  <h3 id="mutashabihat">Mutashabihat · المتشابهات</h3>
-  <p class="note" style="margin:0 0 12px">Find verses that are repeated, nearly the same, or share a phrase, so you can tell them apart when memorizing. Tap a verse number to open it in the Mushaf; ▶ recites it.</p>
-  <div class="mtabs" role="tablist" id="mtabs">
-    <button class="btn g2 on" role="tab" data-t="search">Search</button>
-    <button class="btn g2" role="tab" data-t="lookup">Look up a verse</button>
-    <button class="btn g2" role="tab" data-t="similar">Similar verses</button>
-    <button class="btn g2" role="tab" data-t="exact">Exact repeats</button>
-    <button class="btn g2" role="tab" data-t="phrases">Shared phrases</button>
+<!-- ================= PRACTICE ================= -->
+<section class="view" id="v-practice" data-view="practice">
+  <header class="lt"><p class="eyebrow">Repeat · Tasmee' · Build-up</p><h1>Practice</h1></header>
+
+  <h3 class="gh">What to practise</h3>
+  <div class="card">
+    <div class="segctl" id="scopeSeg" role="tablist">
+      <button data-scope="sec" role="tab">Section</button><button data-scope="pages" role="tab">Pages</button><button data-scope="ayat" role="tab">Ayat</button>
+    </div>
+    <div class="scope" data-scope="sec">
+      <div class="lrow"><span>Section</span><select id="rSecSel" aria-label="Section to practise"></select></div>
+      <p class="foot">Pages <b id="rSecN">—</b>. Choosing a section here also opens it in the Mushaf.</p>
+      <button id="rSecUse" hidden>Use this section</button>
+    </div>
+    <div class="scope" data-scope="pages">
+      <div class="lrow"><span>From page</span><input id="pgF" type="number" min="1" max="604" value="1" inputmode="numeric" aria-label="From page"></div>
+      <div class="lrow"><span>To page</span><input id="pgT" type="number" min="1" max="604" value="1" inputmode="numeric" aria-label="To page"></div>
+      <div class="lrow"><span></span><button class="btn tint" id="pgUse">Use these pages</button></div>
+    </div>
+    <div class="scope" data-scope="ayat">
+      <div class="lrow"><span>From</span><span class="pair"><select id="fS"></select><input id="fA" type="number" min="1" value="1" inputmode="numeric" aria-label="From ayah"></span></div>
+      <div class="lrow"><span>To</span><span class="pair"><select id="tS"></select><input id="tA" type="number" min="1" value="7" inputmode="numeric" aria-label="To ayah"></span></div>
+      <div class="lrow"><span></span><button class="btn tint" id="rPick">Pick on the page</button></div>
+    </div>
+    <p class="range-now" id="rangeNow"></p>
   </div>
 
-  <div class="mpanel" id="mp-search">
+  <h3 class="gh">How</h3>
+  <div class="card list">
+    <div class="lrow"><span>Mode</span><select id="rMode" aria-label="How to play the range"><option value="listen">Listen</option><option value="tasmee">Tasmee' (recite in the silences)</option></select></div>
+    <label class="lrow"><span>Build-up<small>New ayah × repeats, then chain from the first</small></span><input type="checkbox" class="switch" id="rBuild"></label>
+    <div class="lrow"><span>Repeat each ayah</span><input id="eachN" type="number" min="1" max="100" value="3" inputmode="numeric"></div>
+    <div class="lrow"><span>Repeat the whole range</span><input id="rangeN" type="number" min="1" max="100" value="5" inputmode="numeric"></div>
+  </div>
+
+  <div id="tzGroup">
+  <h3 class="gh">Tasmee'</h3>
+  <div class="card list tzset">
+    <div class="lrow"><span>Order</span><select id="tzOrder"><option value="gap-first">Silence, then recitation</option><option value="play-first">Recitation, then silence</option></select></div>
+    <div class="lrow"><span>Silence length</span><select id="tzFactor"><option value="0.5">0.5× the ayah</option><option value="0.75">0.75× the ayah</option><option value="1">Same as the ayah</option><option value="1.25">1.25× the ayah</option><option value="1.5">1.5× the ayah</option><option value="2">2× the ayah</option><option value="3">3× the ayah</option><option value="4">4× the ayah</option></select></div>
+    <label class="lrow"><span>Hide the ayah while I recite</span><input type="checkbox" class="switch" id="tzHide"></label>
+  </div>
+  </div>
+
+  <div class="cta">
+    <button class="btn big" id="rPlay"><svg viewBox="0 0 24 24" class="i"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>Start</button>
+    <button class="btn tint big" id="rStop">Stop</button>
+  </div>
+</section>
+
+<!-- ================= SEARCH ================= -->
+<section class="view" id="v-search" data-view="search">
+  <span id="mutashabihat" class="anchor"></span>
+  <header class="lt"><p class="eyebrow">المتشابهات</p><h1>Search</h1></header>
+  <div class="segctl scroll" id="mtabs" role="tablist">
+    <button class="on" role="tab" data-t="search">Search</button>
+    <button role="tab" data-t="lookup">Verse</button>
+    <button role="tab" data-t="similar">Similar</button>
+    <button role="tab" data-t="exact">Exact repeats</button>
+    <button role="tab" data-t="phrases">Phrases</button>
+  </div>
+
+  <div class="mpanel card" id="mp-search">
+    <input id="mq" dir="rtl" lang="ar" class="arin searchbox" placeholder="ابحث: على هدى من ربهم" autocomplete="off" aria-label="Search the Quran">
     <div class="mform">
-      <label class="wide">Search the Quran (with or without tashkeel)<input id="mq" dir="rtl" lang="ar" class="arin" placeholder="مثال: على هدى من ربهم" autocomplete="off"></label>
-      <label>Mode<select id="mmode"><option value="phrase">Phrase (words in order)</option><option value="all_words">All words (any order)</option><option value="fuzzy">Fuzzy (partly matching)</option></select></label>
+      <label>Mode<select id="mmode"><option value="phrase">Phrase (in order)</option><option value="all_words">All words (any order)</option><option value="fuzzy">Fuzzy (partly matching)</option></select></label>
       <label>Sura<select id="msura"><option value="">All suras</option></select></label>
-      <label id="mscoreL">Fuzzy: minimum match<select id="mscore"><option value="0.4">40%</option><option value="0.5">50%</option><option value="0.6" selected>60%</option><option value="0.8">80%</option></select></label>
-      <label class="chk"><input type="checkbox" id="msub" checked> Match inside longer words (الذين also finds والذين)</label>
+      <label id="mscoreL">Minimum match<select id="mscore"><option value="0.4">40%</option><option value="0.5">50%</option><option value="0.6" selected>60%</option><option value="0.8">80%</option></select></label>
+      <label class="chk"><input type="checkbox" class="switch" id="msub" checked> Match inside longer words (الذين finds والذين)</label>
     </div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="mgo">Search</button></div>
+    <button class="btn wide" id="mgo">Search</button>
     <div id="mres-search" class="mres"></div>
   </div>
 
-  <div class="mpanel" id="mp-lookup" hidden>
+  <div class="mpanel card" id="mp-lookup" hidden>
     <div class="mform">
-      <label>Verse<span class="pair"><select id="lS"></select><input id="lA" type="number" min="1" value="5" aria-label="Ayah"></span></label>
+      <label>Verse<span class="pair"><select id="lS"></select><input id="lA" type="number" min="1" value="5" inputmode="numeric" aria-label="Ayah"></span></label>
       <label>Minimum similarity<select id="lMin"><option value="0.4">40%</option><option value="0.5" selected>50%</option><option value="0.6">60%</option><option value="0.7">70%</option></select></label>
     </div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="lGo">Find similar verses</button><button class="btn g2" id="lCur">Use the ayah I last tapped</button></div>
+    <div class="btnrow"><button class="btn" id="lGo">Find similar verses</button><button class="btn tint" id="lCur">Use the ayah I last tapped</button></div>
     <div id="mres-lookup" class="mres"></div>
   </div>
 
-  <div class="mpanel" id="mp-similar" hidden>
+  <div class="mpanel card" id="mp-similar" hidden>
     <div class="mform">
-      <label>Show pairs in sura<select id="sFil"><option value="">All suras</option></select></label>
+      <label>Pairs in sura<select id="sFil"><option value="">All suras</option></select></label>
       <label>Sort by<select id="sSort"><option value="sim">Most similar first</option><option value="order">Mushaf order</option></select></label>
     </div>
     <div id="mres-similar" class="mres"></div>
   </div>
 
-  <div class="mpanel" id="mp-exact" hidden><div id="mres-exact" class="mres"></div></div>
+  <div class="mpanel card" id="mp-exact" hidden><div id="mres-exact" class="mres"></div></div>
 
-  <div class="mpanel" id="mp-phrases" hidden>
+  <div class="mpanel card" id="mp-phrases" hidden>
     <div class="mform">
       <label class="wide">Filter phrases<input id="pFil" dir="rtl" lang="ar" class="arin" placeholder="اكتب كلمة…" autocomplete="off"></label>
       <label>Sura<select id="pSura"><option value="">All suras</option></select></label>
@@ -349,81 +549,93 @@ canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     <div id="mres-phrases" class="mres"></div>
   </div>
 
-  <details class="mset">
-    <summary>Settings and export</summary>
-    <div class="mform" style="margin-top:10px">
+  <details class="card mset">
+    <summary>Matching settings and Excel export</summary>
+    <div class="mform">
       <label>Ignore verses shorter than (words)<input id="cMinTok" type="number" min="1" max="20" value="4"></label>
       <label>Shared-phrase length (words)<input id="cPhrase" type="number" min="2" max="10" value="4"></label>
       <label>Seed n-gram for similar verses<input id="cSeed" type="number" min="2" max="6" value="3"></label>
       <label>Similarity threshold<select id="cSim"><option value="0.6">60%</option><option value="0.65">65%</option><option value="0.7" selected>70%</option><option value="0.75">75%</option><option value="0.8">80%</option><option value="0.9">90%</option></select></label>
     </div>
-    <div class="row"><button class="btn g2" id="mExport">Export to Excel</button><span class="note" id="mExpNote" style="margin:0"></span></div>
-    <p class="note">Same method as your notebook: diacritics and Quranic marks removed, أ إ آ ٱ → ا and ى → ي, then word n-grams and difflib-style similarity. Text: Tanzil simple script.</p>
+    <div class="btnrow"><button class="btn tint" id="mExport">Export to Excel</button><span class="foot" id="mExpNote"></span></div>
+    <p class="foot">Same method as your notebook: diacritics and Quranic marks removed, أ إ آ ٱ → ا and ى → ي, then word n-grams and difflib-style similarity. Text: Tanzil simple script.</p>
   </details>
-</div></section>
+</section>
 
-<section class="band"><div class="wrap">
-  <h3>Your plan · 61 sections</h3>
-  <div class="plan" id="plan"></div>
-</div></section>
+<!-- ================= SETTINGS ================= -->
+<section class="view" id="v-settings" data-view="settings">
+  <header class="lt"><h1>Settings</h1></header>
 
-<section class="band"><div class="wrap">
-  <h3>Settings</h3>
-  <div class="set">
-    <label>Start date<input type="date" id="sDate"></label>
-    <label>Days per section<input type="number" id="sDays" min="1" max="60" value="1"></label>
-    <label>Daily reminder time<input type="time" id="sTime" value="06:00"></label>
-    <label>Reciter<select id="sRec">
-      <option value="ar.alafasy">Mishary Alafasy</option>
-      <option value="ar.husary">Mahmoud Khalil Al-Husary</option>
-      <option value="ar.minshawi">Mohamed Siddiq Al-Minshawi</option>
-      <option value="ar.abdulbasitmurattal">Abdul Basit (Murattal)</option>
-      <option value="ar.mahermuaiqly">Maher Al-Muaiqly</option>
-    </select></label>
-    <label>Repeat each ayah (daily section)<select id="sRep">
+  <h3 class="gh">Plan</h3>
+  <div class="card list">
+    <div class="lrow"><span>Start date</span><input type="date" id="sDate"></div>
+    <div class="lrow"><span>Days per section</span><input type="number" id="sDays" min="1" max="60" value="1" inputmode="numeric"></div>
+    <div class="lrow"><span>Pages per section</span><select id="sPer"><option value="5">5 pages</option><option value="10">10 pages</option><option value="15">15 pages</option><option value="20">20 pages</option></select></div>
+    <div class="lrow"><span>Daily reminder</span><input type="time" id="sTime" value="06:00"></div>
+  </div>
+
+  <h3 class="gh">Recitation</h3>
+  <div class="card list">
+    <div class="lrow"><span>Reciter</span><select id="sRec">
+      <option value="ar.shaatree">أبو بكر الشاطري Abu Bakr Ash-Shaatree</option>
+      <option value="dibirov">محمد ديبيروف Muhammad Dibirov (whole surahs)</option>
+    </select></div>
+    <div class="lrow"><span>Repeat each ayah<small>For Listen on Today and in the Mushaf</small></span><select id="sRep">
       <option value="1">1 time</option><option value="2">2 times</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option>
-    </select></label>
-    <label>Speed<select id="sSpd">
-      <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option>
-    </select></label>
+    </select></div>
+    <div class="lrow"><span>Speed</span><select id="sSpd">
+      <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option>
+    </select></div>
   </div>
-  <div class="row">
-    <button class="btn" id="icsBtn">Add reminders to my calendar (.ics)</button>
-    <button class="btn g2" id="notifBtn">Allow browser popups</button>
-    <button class="btn g2" id="expBtn">Back up progress</button>
-    <label class="btn g2" style="display:inline-flex;align-items:center">Restore backup<input type="file" id="impFile" accept=".json" hidden></label>
+  <p class="foot gfoot">Muhammad Dibirov has whole-surah recordings for 10 surahs only (Yusuf, Fussilat, Qaf, An-Najm, Ar-Rahman, Al-Mulk, Al-Jinn, Al-Qiyamah, Al-Insan, An-Nazi'at), so repeats and Tasmee' are off with his voice.</p>
+
+  <h3 class="gh">Reminders</h3>
+  <div class="card list">
+    <button class="lrow link" id="icsBtn"><span>Add daily reminders to my calendar</span><span class="chev">.ics ›</span></button>
+    <button class="lrow link" id="notifBtn"><span>Allow browser popups</span><span class="chev">›</span></button>
   </div>
-  <p class="note">The calendar file gives you a popup every day on your phone or computer, even when this page is closed. If you change the start date or days per section, download it again.</p>
-  <p class="note">Text: King Fahd Glorious Quran Printing Complex, Uthmanic Hafs (Madinah Mushaf, 15-line, 604 pages), built into this file and works offline. Data via quran.ws (CC BY 4.0). Mutashabihat search uses the Tanzil simple text. Recitation streams from everyayah.com and needs the internet.</p>
-</div></section>
+  <p class="foot gfoot">The calendar file pops up every day on your phone or computer, even when the app is closed. Download it again if you change the start date or days per section.</p>
+
+  <h3 class="gh">Data</h3>
+  <div class="card list">
+    <button class="lrow link" id="expBtn"><span>Back up progress</span><span class="chev">›</span></button>
+    <label class="lrow link"><span>Restore a backup</span><span class="chev">›</span><input type="file" id="impFile" accept=".json" hidden></label>
+  </div>
+
+  <p class="foot gfoot about">Text: King Fahd Glorious Quran Printing Complex, Uthmanic Hafs (Madinah Mushaf, 15 lines, 604 pages), built in and works offline. Data via quran.ws (CC BY 4.0). Mutashabihat search uses the Tanzil simple text. Recitation streams from everyayah.com and archive.org and needs the internet.</p>
+</section>
+
+</main>
+</div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="mbox">
     <p class="ar">بسم الله الرحمن الرحيم</p>
     <h4 id="mTitle">Time for today's section</h4>
     <p id="mSub"></p>
-    <div class="row" style="justify-content:center">
+    <div class="btncol">
       <button class="btn" id="mStart">Start now</button>
-      <button class="btn g2" id="mLater">Later</button>
+      <button class="btn tint" id="mLater">Later</button>
     </div>
   </div>
 </div>
 <div class="ws" id="ws" hidden role="dialog" aria-labelledby="wsWord">
-  <div class="wshead"><div><div class="wsw" id="wsWord" dir="rtl" lang="ar"></div><small id="wsRef"></small></div><button class="btn g2 sm2" id="wsClose" aria-label="Close">✕</button></div>
+  <div class="grab"></div>
+  <div class="wshead"><div><div class="wsw" id="wsWord" dir="rtl" lang="ar"></div><small id="wsRef"></small></div><button class="xbtn" id="wsClose" aria-label="Close">✕</button></div>
   <p class="wshint">Tap more words of the ayah to search for a phrase.</p>
   <div class="wschips" id="wsChips" dir="rtl" lang="ar"></div>
-  <div class="wsopts"><label class="chk"><input type="checkbox" id="wsSub" checked> Also inside longer words (شطر also finds شطره)</label><select id="wsScope" aria-label="Where to search"><option value="">In the whole Quran</option><option value="s">Only in this sura</option></select></div>
-  <div class="row" style="margin-top:8px"><button class="btn" id="wsFind">Find this word</button><button class="btn g2" id="wsSim">Similar verses</button><button class="btn g2" id="wsSay">▶ Recite</button><button class="btn g2" id="wsTz">🎙 Tasmee' from here</button><button class="btn g2" id="wsGo">Show on page</button></div>
+  <div class="wsopts"><label class="chk"><input type="checkbox" class="switch" id="wsSub" checked> Inside longer words</label><select id="wsScope" aria-label="Where to search"><option value="">Whole Quran</option><option value="s">This sura only</option></select></div>
+  <div class="wsacts"><button class="btn" id="wsFind">Find</button><button class="btn tint" id="wsSim">Similar verses</button><button class="btn tint" id="wsSay">▶ Recite</button><button class="btn tint" id="wsTz">🎙 Tasmee'</button><button class="btn tint" id="wsGo">Show on page</button></div>
   <div id="wsRes" class="mres"></div>
 </div>
 <div class="pvw" id="pvw" hidden role="dialog" aria-modal="true" aria-labelledby="pvTitle">
-  <div class="pvbar"><b id="pvTitle">Mushaf pages</b><button class="btn" id="pvPrint">Print / Save as PDF</button><button class="btn ghost" id="pvClose">Close</button></div>
+  <div class="pvbar"><b id="pvTitle">Mushaf pages</b><button class="btn light" id="pvPrint">Print / Save as PDF</button><button class="btn glass" id="pvClose">Close</button></div>
   <div class="pv" id="pvPages"></div>
 </div>
 <div class="tzpill" id="tzPill" hidden role="status" aria-live="polite">
   <div class="tzrow"><b id="tzMsg"></b><span id="tzTime"></span></div>
   <div class="tzbar"><i id="tzBar"></i></div>
-  <div class="tzbtns"><button class="btn sm2" id="tzPause">❚❚ Pause</button><button class="btn g2 sm2" id="tzPeek">👁 Peek</button><button class="btn g2 sm2" id="tzSkip">Next ayah ⏭</button><button class="btn g2 sm2" id="tzStop">■ Stop</button></div>
+  <div class="tzbtns"><button class="btn sm2" id="tzPause">❚❚ Pause</button><button class="btn tint sm2" id="tzPeek">👁 Peek</button><button class="btn tint sm2" id="tzSkip">Next ⏭</button><button class="btn tint sm2" id="tzStop">■ Stop</button></div>
 </div>
 <div class="toast" id="toast"></div>
 <audio id="aud" preload="auto"></audio>
@@ -528,7 +740,9 @@ function mSearch(C,query,mode,sub,minScore,sura){const qw=mNormalize(query).spli
 </script>
 <script>
 {
-const TOTAL=604,PER=10,NSEC=Math.ceil(TOTAL/PER),NA=AS.length;
+/* pages per section: a setting (default 5), read before the rest of the state loads */
+const PER0=(()=>{try{const s=JSON.parse(localStorage.getItem('quranHifzPlanner.v1'));return s&&s.per?+s.per:5}catch(e){return 5}})();
+const TOTAL=604,PER=PER0,NSEC=Math.ceil(TOTAL/PER),NA=AS.length;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -558,10 +772,15 @@ const lastAyahOnPage=pg=>WA[PS[pg]-1];
 
 /* ---------- state ---------- */
 const KEY='quranHifzPlanner.v1',INK='quranHifzPlanner.ink.';
-let st={start:todayISO(),days:1,time:'06:00',rec:'ar.alafasy',rep:1,spd:1,done:[],lastPop:'',pos:{sec:1,page:1},
+let st={start:todayISO(),days:1,time:'06:00',rec:'ar.shaatree',rep:1,spd:1,done:[],lastPop:'',pos:{sec:1,page:1},
   range:{f:0,t:6,each:3,times:5},vis:'show',pen:{c:'#c62828',m:'pen'}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={...st,...s}}catch(e){}
+if(!['ar.shaatree','dibirov'].includes(st.rec))st.rec='ar.shaatree';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+/* convert 'done' sections between section sizes: a new section is done when all its pages were done */
+function convDone(done,from,to){const pages=new Set();done.forEach(k=>{for(let p=(k-1)*from+1;p<=Math.min(k*from,TOTAL);p++)pages.add(p)});
+  const out=[];for(let k=1;k<=Math.ceil(TOTAL/to);k++){let all=true;for(let p=(k-1)*to+1;p<=Math.min(k*to,TOTAL);p++)if(!pages.has(p)){all=false;break}if(all)out.push(k)}return out}
+if(st.per!==PER){const from=st.per||10;if(from!==PER){st.done=convDone(st.done||[],from,PER);if(st.lock)st.lock=Math.ceil(((st.lock-1)*from+1)/PER)}st.per=PER;save()}
 
 /* ---------- plan ---------- */
 const secPages=k=>[(k-1)*PER+1,Math.min(k*PER,TOTAL)];
@@ -580,22 +799,22 @@ function renderTop(){
   {const T=timeText(k,true);$('tTime').textContent=`Recitation time: ${T.txt} (${recName()}${st.spd!==1?', '+st.spd+'×':''})${T.exact?' — measured':''}`}
   const n=st.done.length,p=Math.round(n/NSEC*100);
   $('pct').textContent=p+'%';$('pbar').style.width=p+'%';
+  $('planSub').textContent=`${NSEC} sections of ${PER} pages`;
   $('pTxt').textContent=`${n} of ${NSEC} sections done · plan ends ${fmt(secEnd(NSEC))}`;
   const missed=[];for(let i=1;i<k;i++)if(!isDone(i))missed.push(i);
   $('behind').textContent=missed.length?`Not yet marked done: section${missed.length>1?'s':''} ${missed.slice(0,6).join(', ')}${missed.length>6?'…':''}`:'';
 }
 function renderPlan(){const k=todaySec();
-  $('plan').innerHTML=Array.from({length:NSEC},(_,i)=>{const s=i+1,[a,b]=secPages(s);
-    return `<div class="sec${s===k?' cur':''}${isDone(s)?' dn':''}"><div class="lnr"><b>Section ${s}</b><small>p. ${a}–${b}</small></div>
-      <small>${esc(fmt(secDate(s)))}${st.days>1?' → '+esc(fmt(secEnd(s))):''}</small>
-      <span class="ptime">${(()=>{const T=timeText(s,false);return '🎧 '+T.txt+(T.exact?' ✓':'')})()}</span>
-      <div class="lnr"><label><input type="checkbox" data-done="${s}" ${isDone(s)?'checked':''}> Done</label>
-      <button class="btn g2" style="min-height:38px;padding:6px 12px" data-open="${s}">Open</button></div></div>`}).join('')}
+  $('plan').innerHTML=Array.from({length:NSEC},(_,i)=>{const s=i+1,[a,b]=secPages(s),T=timeText(s,false);
+    return `<div class="sec${s===k?' cur':''}${isDone(s)?' dn':''}"><span class="num">${s}</span>
+      <b>Pages ${a}–${b}${s===k?' · today':''}</b>
+      <div class="acts"><button class="open" data-open="${s}">Open</button><input type="checkbox" class="chk" data-done="${s}" aria-label="Section ${s} done" ${isDone(s)?'checked':''}></div>
+      <span class="meta">${esc(fmt(secDate(s)))}${st.days>1?' → '+esc(fmt(secEnd(s))):''} · <span class="ptime">🎧 ${T.txt}${T.exact?' ✓':''}</span></span></div>`}).join('')}
 function render(){renderTop();renderPlan()}
 
 /* ---------- recitation time per section ---------- */
 /* seconds per Arabic letter, calibrated on published recording lengths; replaced by measured audio lengths when available */
-const RATE={'ar.alafasy':0.31,'ar.husary':0.299,'ar.minshawi':0.328,'ar.abdulbasitmurattal':0.33,'ar.mahermuaiqly':0.27};
+const RATE={'ar.shaatree':0.28,'ar.alafasy':0.31,'ar.husary':0.299,'ar.minshawi':0.328,'ar.abdulbasitmurattal':0.33,'ar.mahermuaiqly':0.27};
 const LETTER=/[ء-غف-يٱ]/g;
 const AYL=new Int32Array(NA);for(let p=0;p<NW;p++){const m=WORDS[p].match(LETTER);if(m)AYL[WA[p]]+=m.length}
 const DUR='quranHifzPlanner.dur.';let durC={},durRec='';
@@ -612,7 +831,7 @@ function timeText(k,withRep){const T=secTime(k),spd=st.spd||1,base=T.s/spd;
   if(withRep&&st.rep>1)txt+=` · with each ayah ×${st.rep}: ${T.exact?'':'≈ '}${fmtDur(base*st.rep)}`;return{txt,exact:T.exact}}
 /* measure exact lengths from the audio files (metadata only), a few at a time */
 let measuring=new Set();
-function measureSection(k){if(!navigator.onLine||measuring.has(st.rec+k))return;const key=st.rec+k,rec=st.rec;measuring.add(key);
+function measureSection(k){if(isWhole())return;if(!navigator.onLine||measuring.has(st.rec+k))return;const key=st.rec+k,rec=st.rec;measuring.add(key);
   const [f,t]=secAyahs(k),D=durs(),todo=[];for(let i=f;i<=t;i++)if(!D[i])todo.push(i);
   if(!todo.length){measuring.delete(key);return}
   let fails=0,done=0;
@@ -683,10 +902,18 @@ function markSel(){SP.querySelectorAll('.sel').forEach(e=>e.classList.remove('se
 
 /* ---------- audio queue: listen, or tasmee' (silence for you to recite ⇄ the reciter) ---------- */
 const aud=$('aud');let cur=-1,Q=null,urls=[],ui=0,gapIv=null,gapLast=0;
-const REC={'ar.alafasy':['Alafasy_128kbps','ar.alafasy'],'ar.husary':['Husary_128kbps','ar.husary'],
+const REC={'ar.shaatree':['Abu_Bakr_Ash-Shaatree_128kbps','ar.shaatree'],'ar.alafasy':['Alafasy_128kbps','ar.alafasy'],'ar.husary':['Husary_128kbps','ar.husary'],
   'ar.minshawi':['Minshawy_Murattal_128kbps','ar.minshawi'],'ar.abdulbasitmurattal':['Abdul_Basit_Murattal_192kbps',''],'ar.mahermuaiqly':['MaherAlMuaiqly128kbps','']};
 const p3=n=>String(n).padStart(3,'0');
-function audioUrls(k){const r=REC[st.rec]||REC['ar.alafasy'],s=surahOf(k),a=numOf(k);
+/* Muhammad Dibirov: only whole-surah recordings exist (archive.org), so he plays full surahs, no per-ayah features */
+const DIB_SUR=[12,41,50,53,55,67,72,75,76,79];
+const isWhole=()=>st.rec==='dibirov';
+function playWholeSurah(k){const s=surahOf(k);stop();
+  if(!DIB_SUR.includes(s)){toast(`Muhammad Dibirov's recording isn't available for ${SUR[s-1][1]}. Available: `+DIB_SUR.map(n=>SUR[n-1][1]).join(', ')+'. Choose another reciter in Settings for this surah.');return}
+  const f=ayahId(s,1);Q={f,t:f+SUR[s-1][4]-1,each:1,times:1,round:1,k:f,rep:1,sec:0,mode:'surah',tok:0,phase:'play'};
+  cur=-1;renderPage(pageOfAyah(f));urls=[`https://archive.org/download/Muhammad-Dibirov/${p3(s)}.mp3`];ui=0;startSrc();
+  $('counter').textContent=`Muhammad Dibirov · whole surah ${SUR[s-1][1]}`}
+function audioUrls(k){const r=REC[st.rec]||REC['ar.shaatree'],s=surahOf(k),a=numOf(k);
   const u=[`https://everyayah.com/data/${r[0]}/${p3(s)}${p3(a)}.mp3`];if(r[1])u.push(`https://cdn.islamic.network/quran/audio/128/${r[1]}/${k+1}.mp3`);return u}
 st.tz={order:'gap-first',factor:1,hide:true,...(st.tz||{})};
 const isTz=()=>!!Q&&Q.mode==='tasmee';
@@ -697,6 +924,7 @@ function playNow(){aud.muted=false;aud.playbackRate=st.spd;
   aud.play().then(()=>{setPlaying(true);pill()}).catch(err=>{if(err&&err.name==='NotAllowedError'){setPlaying(false);if(isTz())toast('Tap ▶ Resume to hear the recitation')}})}
 function startSrc(){loadSrc();playNow()}
 function counter(){if(!Q){$('counter').textContent='';return}
+  if(Q.mode==='surah'){$('counter').textContent=`Muhammad Dibirov · whole surah ${SUR[surahOf(Q.f)-1][1]}`;return}
   const s=surahOf(Q.k),a=numOf(Q.k);
   $('counter').textContent=(isTz()?'Tasmee\' · ':'')+`${SUR[s-1][1]} ${a} · ayah repeat ${Q.rep}/${Q.each}`+(Q.times>1?` · range ${Q.round}/${Q.times}`:'')+(Q.list?` · build-up ${Q.li+1}/${Q.list.length}`:'')}
 /* length of the current ayah's recording (cached, else from its metadata, else an estimate) */
@@ -707,7 +935,7 @@ function ayahDur(k){return new Promise(res=>{const d=durs()[k];if(d)return res(d
 function hideCur(on){SP.querySelectorAll('.w.th').forEach(e=>e.classList.remove('th'));
   if(on&&st.tz.hide&&cur>=0)SP.querySelectorAll(`.w[data-k="${cur}"]`).forEach(e=>e.classList.add('th'))}
 function clearGap(){clearInterval(gapIv);gapIv=null;hideCur(false)}
-function startGap(sec){if(!Q)return;Q.phase='gap';Q.gapTotal=Q.gapLeft=Math.max(1.2,sec*st.tz.factor)*1000;hideCur(true);resumeGap()}
+function startGap(sec){if(!Q)return;Q.phase='gap';Q.gapTotal=Q.gapLeft=Math.max(1.2,sec/(st.spd||1)*st.tz.factor)*1000;hideCur(true);resumeGap()}
 function resumeGap(){clearInterval(gapIv);gapLast=Date.now();Q.gapRun=true;setPlaying(true);
   gapIv=setInterval(()=>{if(!Q||Q.phase!=='gap'){clearInterval(gapIv);return}const now=Date.now();Q.gapLeft-=now-gapLast;gapLast=now;pill();
     if(Q.gapLeft<=0)endGap()},100);pill()}
@@ -731,7 +959,10 @@ let buildRange=false;   /* set only while the range panel's Play button starts a
 /* build-up (the classic hifz method): verse f x times, then f..f+1 once, then f+2 x times, then f..f+2 once, and so on */
 function buildList(f,t,x){if(t-f>59){toast('Build-up works for up to 60 ayat at a time. Choose a shorter range or fewer pages.');return null}
   const L=[];for(let i=f;i<=t;i++){L.push({k:i,n:x});if(i>f)for(let j=f;j<=i;j++)L.push({k:j,n:1})}return L}
-function play(f,t,each,times,sec,mode){if(t<f)[f,t]=[t,f];clearGap();
+function play(f,t,each,times,sec,mode){if(t<f)[f,t]=[t,f];
+  if(isWhole()){if((mode&&mode!=='listen')||buildRange||each>1||times>1)toast('Muhammad Dibirov plays whole surahs only, so repeats, Tasmee\' and build-up are off. Playing the whole surah.');
+    return playWholeSurah(f)}
+  clearGap();
   const bl=buildRange?buildList(f,t,Math.max(1,each|0)):null;if(buildRange&&!bl)return;
   Q={f,t,each:Math.max(1,each|0),times:Math.max(1,times|0),round:1,k:f,rep:1,sec,mode:mode||'listen',tok:0,phase:'play'};
   if(bl){Q.list=bl;Q.li=0;Q.k=bl[0].k;Q.each=bl[0].n}
@@ -741,7 +972,7 @@ function play(f,t,each,times,sec,mode){if(t<f)[f,t]=[t,f];clearGap();
   go()}
 function stop(){aud.pause();aud.muted=false;clearGap();setPlaying(false);Q=null;counter();pill()}
 aud.addEventListener('loadedmetadata',()=>{if(cur>=0&&ui===0&&isFinite(aud.duration)&&aud.duration>0&&!durs()[cur]){durs()[cur]=+aud.duration.toFixed(2);saveDur()}});
-aud.addEventListener('ended',()=>{if(!Q)return;
+aud.addEventListener('ended',()=>{if(!Q)return;if(Q.mode==='surah'){stop();toast('Surah finished — بارك الله فيك');return}
   if(isTz()&&st.tz.order==='play-first'&&Q.phase==='play'){startGap(isFinite(aud.duration)&&aud.duration>0?aud.duration:estDur(Q.k));return}
   next()});
 aud.addEventListener('timeupdate',()=>{if(isTz()&&Q.phase==='play')pill()});
@@ -769,12 +1000,31 @@ $('tzSkip').onclick=()=>{if(!Q)return;aud.pause();clearGap();Q.rep=Q.each;next()
 $('tzStop').onclick=stop;
 $('tzPeek').onclick=()=>{SP.querySelectorAll('.w.th').forEach(e=>e.classList.remove('th'))};
 function startTasmee(f,t,sec){play(f,t,1,1,sec||0,'tasmee')}
-function startSection(k,mode){const [a,b]=secPages(k);lockTo(k,true);useSectionRange(k,true);renderPage(a);$('reader').scrollIntoView({behavior:'smooth'});
+function startSection(k,mode){const [a,b]=secPages(k);lockTo(k,true);useSectionRange(k,true);renderPage(a);goView('read');
   play(firstAyahOnPage(a),lastAyahOnPage(b),mode==='tasmee'?1:st.rep,1,k,mode)}
 function showDone(sec){$('mTitle').textContent=`Section ${sec} complete`;
   $('mSub').textContent='May Allah make it firm in your heart. Mark it as done?';
   $('mStart').textContent='Mark as done';$('mStart').onclick=()=>{if(!isDone(sec))st.done.push(sec);save();render();closeM()};
   $('modal').classList.add('show')}
+
+/* ---------- app views (tab bar) ---------- */
+const VIEWS=['today','read','practice','search','settings'];
+function goView(v,quiet){if(!VIEWS.includes(v))v='today';st.tab=v;save();
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.dataset.view===v));
+  document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
+  if(!quiet)scrollTo({top:0});
+  if(v==='read')requestAnimationFrame(()=>{lastW=0;fit()})}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)goView(b.dataset.v)});
+
+/* ---------- practice: what to practise (section / pages / ayat) ---------- */
+function setScope(sc,init){st.scope=sc;save();if(sc==='sec'&&st.lock&&!init)useSectionRange(st.lock,true);
+  document.querySelectorAll('#scopeSeg [data-scope]').forEach(b=>b.classList.toggle('on',b.dataset.scope===sc));
+  document.querySelectorAll('.scope').forEach(e=>e.classList.toggle('on',e.dataset.scope===sc))}
+$('scopeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(b)setScope(b.dataset.scope)});
+function rangeNowUI(){const {f,t}=st.range;
+  $('rangeNow').innerHTML=`Range: <b>${esc(SUR[surahOf(f)-1][1])} ${numOf(f)} → ${esc(SUR[surahOf(t)-1][1])} ${numOf(t)}</b> · ${t-f+1} ayat · pages ${pageOfAyah(f)}–${pageOfAyah(t)}`}
+function modeUI(){$('tzGroup').hidden=$('rMode').value!=='tasmee'}
+$('rMode').addEventListener('change',()=>{st.rmode=$('rMode').value;save();modeUI()});
 
 /* ---------- range picker ---------- */
 const sOpts=SUR.map((s,i)=>`<option value="${i+1}">${i+1}. ${esc(s[1])} · ${esc(s[0])}</option>`).join('');
@@ -782,11 +1032,10 @@ $('fS').innerHTML=sOpts;$('tS').innerHTML=sOpts;
 function rangeToFields(){const {f,t,each,times}=st.range;
   $('fS').value=surahOf(f);$('fA').value=numOf(f);$('fA').max=SUR[surahOf(f)-1][4];
   $('tS').value=surahOf(t);$('tA').value=numOf(t);$('tA').max=SUR[surahOf(t)-1][4];
-  $('eachN').value=each;$('rangeN').value=times}
+  $('eachN').value=each;$('rangeN').value=times;if($('rangeNow'))rangeNowUI()}
 /* the chosen section drives the range: Play range and Tasmee' then cover its ayat */
 function updSecRow(){const k=st.lock||0;
-  $('rSecN').textContent=k?`${k} · pages ${secPages(k).join('–')}`:'none chosen (pick one in the Section menu)';
-  $('rSecUse').disabled=!k}
+  $('rSecN').textContent=k?secPages(k).join('–'):'—';$('rSecUse').disabled=!k;$('rSecSel').value=String(k)}
 function useSectionRange(k,quiet){if(!k)return;const [f,t]=secAyahs(k);
   st.range={show:true,f,t,each:st.range.each,times:st.range.times};save();rangeToFields();markSel();updSecRow();
   if(!quiet)toast(`Range set to Section ${k}: ${SUR[surahOf(f)-1][1]} ${numOf(f)} → ${SUR[surahOf(t)-1][1]} ${numOf(t)}`)}
@@ -804,15 +1053,15 @@ function fieldsToRange(){const cl=(s,a)=>ayahId(s,Math.min(Math.max(1,a|0),SUR[s
   st.range={show:true,f,t,each:Math.max(1,Math.min(100,+$('eachN').value|0)),times:Math.max(1,Math.min(100,+$('rangeN').value|0))};save();rangeToFields();markSel()}
 ['fS','fA','tS','tA','eachN','rangeN'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='fS')$('fA').value=1;if(id==='tS')$('tA').value=SUR[+$('tS').value-1][4];fieldsToRange()}));
 let pick=0;
-$('rPick').onclick=()=>{pick=1;$('rPick').classList.add('on');toast('Tap the FIRST ayah of your range on the page');$('reader').scrollIntoView({behavior:'smooth'})};
-$('rPlay').onclick=()=>{fieldsToRange();const {f,t,each,times}=st.range;buildRange=!!st.build;try{play(f,t,each,times,0,$('rMode').value)}finally{buildRange=false};$('tools').scrollIntoView({behavior:'smooth'})};
+$('rPick').onclick=()=>{pick=1;$('rPick').classList.add('on');toast('Tap the FIRST ayah of your range on the page');goView('read')};
+$('rPlay').onclick=()=>{fieldsToRange();const {f,t,each,times}=st.range;buildRange=!!st.build;try{play(f,t,each,times,0,$('rMode').value)}finally{buildRange=false};goView('read')};
 $('rStop').onclick=stop;
 $('rBuild').checked=!!st.build;$('rBuild').onchange=e=>{st.build=e.target.checked;save()};
 SP.addEventListener('click',e=>{const el=e.target.closest('[data-k]');if(!el)return;const k=+el.dataset.k;
   const amk=e.target.closest('.am');
   if(pick===1){st.range.f=k;st.range.t=k;pick=2;markSel();rangeToFields();toast('Now tap the LAST ayah');return}
   if(pick===2){st.range.show=true;if(k<st.range.f){st.range.t=st.range.f;st.range.f=k}else st.range.t=k;pick=0;$('rPick').classList.remove('on');save();rangeToFields();markSel();
-    toast(`Range set: ${SUR[surahOf(st.range.f)-1][1]} ${numOf(st.range.f)} → ${SUR[surahOf(st.range.t)-1][1]} ${numOf(st.range.t)}. Press Play range.`);return}
+    toast(`Range set: ${SUR[surahOf(st.range.f)-1][1]} ${numOf(st.range.f)} → ${SUR[surahOf(st.range.t)-1][1]} ${numOf(st.range.t)}. Press Start.`);setScope('ayat');goView('practice');return}
   if(!amk&&el.dataset.p){openWord(k,uthmaniToSimple(k,+el.dataset.p));return}
   lastK=k;play(k,lastAyahOnPage(Math.min(TOTAL,Math.ceil(pageOfAyah(k)/PER)*PER)),st.rep,1,0)});
 
@@ -860,7 +1109,7 @@ function strokeTo(ctx,s,W){const cw=ctx.canvas.width,ch=ctx.canvas.height;if(!cw
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=s.o;ctx.globalCompositeOperation=s.b==='er'?'destination-out':'source-over';ctx.drawImage(scratch,0,0);ctx.restore()}
 const pageW=P=>P.txt.offsetWidth;
 function rebuild(P){const W=pageW(P);P.cctx.setTransform(1,0,0,1,0,0);P.cctx.clearRect(0,0,P.cache.width,P.cache.height);P.strokes.forEach(s=>strokeTo(P.cctx,s,W))}
-function present(P){const c=P.ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,P.cv.width,P.cv.height);c.drawImage(P.cache,0,0);if(live&&live.P===P)strokeTo(c,live.s,pageW(P))}
+function present(P){const c=P.ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,P.cv.width,P.cv.height);if(!P.cache||!P.cache.width||!P.cache.height)return;c.drawImage(P.cache,0,0);if(live&&live.P===P)strokeTo(c,live.s,pageW(P))}
 function sizeInk(){const sc=Math.min((window.devicePixelRatio||1)*Z,3);
   PAGES.forEach(P=>{if(!P.pg)return;const w=P.txt.offsetWidth,h=P.txt.offsetHeight;
     const cw=Math.round(w*sc),ch=Math.round(h*sc);if(P.cv.width!==cw||P.cv.height!==ch){P.cv.width=P.cache.width=cw;P.cv.height=P.cache.height=ch}
@@ -984,6 +1233,8 @@ $('tzToday').onclick=()=>startSection(todaySec(),'tasmee');
 /* ---------- section lock: browse one section at a time ---------- */
 $('secSel').innerHTML='<option value="0">Whole Quran (no lock)</option>'+Array.from({length:NSEC},(_,i)=>{const [a,b]=secPages(i+1);return `<option value="${i+1}">Section ${i+1} · pages ${a}–${b}</option>`}).join('');
 function lockTo(k,silent){st.lock=k;save();$('secSel').value=String(k);if(k&&!silent)toast(`Browsing Section ${k} only (pages ${secPages(k).join('–')})`);if(k)measureSection(k);updSecRow()}
+$('rSecSel').innerHTML='<option value="0">Choose a section</option>'+Array.from({length:NSEC},(_,i)=>{const [a,b]=secPages(i+1);return `<option value="${i+1}">Section ${i+1} · pages ${a}–${b}</option>`}).join('');
+$('rSecSel').onchange=e=>{const k=+e.target.value;if(!k)return;lockTo(k);useSectionRange(k,true);renderPage(secPages(k)[0])};
 $('secSel').onchange=e=>{const k=+e.target.value;lockTo(k);useSectionRange(k,true);if(k)renderPage(secPages(k)[0]);else navUI()};
 function navUI(){const k=st.lock;let atStart=curPage<=1,atEnd=curPage>=TOTAL;
   if(k){const [a,b]=secPages(k),lo=shown[0]||curPage,hi=shown[shown.length-1]||curPage;atStart=lo<=a;atEnd=hi>=b}
@@ -999,7 +1250,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textar
   if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1);if(e.key==='Escape')closeM()});
 $('startBtn').onclick=()=>startSection(todaySec());
 $('doneBtn').onclick=()=>{const k=todaySec();st.done=isDone(k)?st.done.filter(x=>x!==k):[...st.done,k];save();render()};
-$('plan').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){lockTo(+o.dataset.open,true);useSectionRange(+o.dataset.open,true);renderPage(secPages(+o.dataset.open)[0]);$('reader').scrollIntoView({behavior:'smooth'})}});
+$('plan').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){lockTo(+o.dataset.open,true);useSectionRange(+o.dataset.open,true);renderPage(secPages(+o.dataset.open)[0]);goView('read')}});
 $('plan').addEventListener('change',e=>{const c=e.target.closest('[data-done]');if(!c)return;const k=+c.dataset.done;
   st.done=c.checked?[...new Set([...st.done,k])]:st.done.filter(x=>x!==k);save();render()});
 
@@ -1010,6 +1261,9 @@ $('sDays').onchange=e=>{st.days=Math.max(1,Math.min(60,parseInt(e.target.value)|
 $('sTime').onchange=e=>{st.time=e.target.value||'06:00';save()};
 $('sRec').onchange=e=>{st.rec=e.target.value;save();timesUI();measureSection(st.lock||todaySec())};
 $('sRep').onchange=e=>{st.rep=+e.target.value;save();timesUI()};
+$('sPer').value=String(PER);
+$('sPer').onchange=e=>{const to=+e.target.value;if(to===PER)return;
+  st.done=convDone(st.done,PER,to);st.lock=st.lock?Math.ceil(((st.lock-1)*PER+1)/to):st.lock;st.per=to;save();location.reload()};
 $('sSpd').onchange=e=>{st.spd=+e.target.value;aud.playbackRate=st.spd;save();timesUI()};
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));
   const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
@@ -1121,7 +1375,7 @@ let pT;$('pFil').addEventListener('input',()=>{clearTimeout(pT);pT=setTimeout(dr
 ['cMinTok','cPhrase','cSeed','cSim'].forEach(id=>$(id).addEventListener('change',()=>{if(mtab==='similar')drawSimilar();if(mtab==='exact')drawExact();if(mtab==='phrases')drawPhrases()}));
 
 /* chips: open in mushaf / recite / expand */
-function openAyah(k){lastK=k;renderPage(pageOfAyah(k));cur=k;markOn();$('reader').scrollIntoView({behavior:'smooth'});
+function openAyah(k){lastK=k;renderPage(pageOfAyah(k));cur=k;markOn();goView('read');
   setTimeout(()=>{const e=SP.querySelector(`[data-k="${k}"]`);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},400)}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'),s=e.target.closest('[data-say]'),a=e.target.closest('[data-all]');
   if(g){openAyah(+g.dataset.go)}else if(s){const k=+s.dataset.say;lastK=k;play(k,k,1,1,0)}
@@ -1242,10 +1496,11 @@ $('wsRes').addEventListener('click',e=>{const b=e.target.closest('[data-wx]');if
 /* words inside any result list open the word panel too */
 document.addEventListener('click',e=>{const w=e.target.closest('[data-sw]');if(!w)return;const [k,i]=w.dataset.sw.split(',').map(Number);openWord(k,i)});
 
-$('simBtn').onclick=()=>{const k=lastK>=0?lastK:firstAyahOnPage(curPage);showTab('lookup');doLookup(k);$('mutashabihat').scrollIntoView({behavior:'smooth'})};
+$('simBtn').onclick=()=>{const k=lastK>=0?lastK:firstAyahOnPage(curPage);showTab('lookup');doLookup(k);goView('search')};
 render();rangeToFields();penUI();
 if(st.lock===undefined)st.lock=Math.ceil(((st.pos&&st.pos.page)||1)/PER);$('secSel').value=String(st.lock);updSecRow();
 renderPage(Math.min(TOTAL,Math.max(1,(st.pos&&st.pos.page)||1)));
+setScope(st.scope||'sec',true);$('rMode').value=st.rmode||'listen';modeUI();goView(st.tab||'today',true);
 setTimeout(()=>{measureSection(todaySec());if(st.lock)measureSection(st.lock)},2500);
 addEventListener('online',()=>measureSection(st.lock||todaySec()));
 document.fonts&&document.fonts.ready.then(()=>fit());
