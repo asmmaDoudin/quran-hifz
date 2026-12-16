@@ -350,6 +350,8 @@ input[type=number]{width:84px;text-align:center}
   .navb{min-width:0;padding:7px 12px}
 }
 @media print{.tabbar,.toolwrap,.tips{display:none!important}.views{margin:0;padding:0}}
+/* urdu */
+.urdu{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;font-size:19px;line-height:2.2;text-align:right;margin:10px 0 4px;color:var(--ink);background:var(--card2);border-radius:12px;padding:6px 14px}
 /* polish */
 .prog-top{flex-direction:column;align-items:flex-start;gap:2px}
 .chev{white-space:nowrap;flex:none}
@@ -583,10 +585,12 @@ input[type=number]{width:84px;text-align:center}
     <div class="lrow"><span>Repeat each ayah<small>For Listen on Today and in the Mushaf</small></span><select id="sRep">
       <option value="1">1 time</option><option value="2">2 times</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option>
     </select></div>
+    <div class="lrow"><span>Urdu translation<small id="urN">Jalandhry · no audio made yet</small></span><select id="sUrdu"><option value="off">Off</option><option value="after">After each ayah</option></select></div>
     <div class="lrow"><span>Speed</span><select id="sSpd">
       <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option>
     </select></div>
   </div>
+  <p class="foot gfoot">Urdu audio (Fateh Muhammad Jalandhry) is made section by section with your ElevenLabs notebook and saved in the app’s <b>urdu</b> folder on GitHub. “After each ayah” plays it in Listen mode, once per ayah. Tap a word to read and hear that ayah’s Urdu.</p>
   <p class="foot gfoot">Muhammad Dibirov has whole-surah recordings for 10 surahs only (Yusuf, Fussilat, Qaf, An-Najm, Ar-Rahman, Al-Mulk, Al-Jinn, Al-Qiyamah, Al-Insan, An-Nazi'at), so repeats and Tasmee' are off with his voice.</p>
 
   <h3 class="gh">Reminders</h3>
@@ -625,7 +629,8 @@ input[type=number]{width:84px;text-align:center}
   <p class="wshint">Tap more words of the ayah to search for a phrase.</p>
   <div class="wschips" id="wsChips" dir="rtl" lang="ar"></div>
   <div class="wsopts"><label class="chk"><input type="checkbox" class="switch" id="wsSub" checked> Inside longer words</label><select id="wsScope" aria-label="Where to search"><option value="">Whole Quran</option><option value="s">This sura only</option></select></div>
-  <div class="wsacts"><button class="btn" id="wsFind">Find</button><button class="btn tint" id="wsSim">Similar verses</button><button class="btn tint" id="wsSay">▶ Recite</button><button class="btn tint" id="wsTz">🎙 Tasmee'</button><button class="btn tint" id="wsGo">Show on page</button></div>
+  <p class="urdu" id="wsUrdu" dir="rtl" lang="ur" hidden></p>
+  <div class="wsacts"><button class="btn" id="wsFind">Find</button><button class="btn tint" id="wsUr" hidden>🔊 اردو</button><button class="btn tint" id="wsSim">Similar verses</button><button class="btn tint" id="wsSay">▶ Recite</button><button class="btn tint" id="wsTz">🎙 Tasmee'</button><button class="btn tint" id="wsGo">Show on page</button></div>
   <div id="wsRes" class="mres"></div>
 </div>
 <div class="pvw" id="pvw" hidden role="dialog" aria-modal="true" aria-labelledby="pvTitle">
@@ -925,6 +930,7 @@ function playNow(){aud.muted=false;aud.playbackRate=st.spd;
 function startSrc(){loadSrc();playNow()}
 function counter(){if(!Q){$('counter').textContent='';return}
   if(Q.mode==='surah'){$('counter').textContent=`Muhammad Dibirov · whole surah ${SUR[surahOf(Q.f)-1][1]}`;return}
+  if(Q.phase==='urdu'){$('counter').textContent=`اردو ترجمہ · ${SUR[surahOf(Q.k)-1][1]} ${numOf(Q.k)}`;return}
   const s=surahOf(Q.k),a=numOf(Q.k);
   $('counter').textContent=(isTz()?'Tasmee\' · ':'')+`${SUR[s-1][1]} ${a} · ayah repeat ${Q.rep}/${Q.each}`+(Q.times>1?` · range ${Q.round}/${Q.times}`:'')+(Q.list?` · build-up ${Q.li+1}/${Q.list.length}`:'')}
 /* length of the current ayah's recording (cached, else from its metadata, else an estimate) */
@@ -942,7 +948,7 @@ function resumeGap(){clearInterval(gapIv);gapLast=Date.now();Q.gapRun=true;setPl
 function pauseGap(){clearInterval(gapIv);Q.gapRun=false;setPlaying(false);pill()}
 function endGap(){clearGap();if(!Q)return;
   if(st.tz.order==='gap-first'){Q.phase='play';aud.currentTime=0;loadSrc();playNow();pill()}else next()}
-function go(){const k=Q.k,tok=++Q.tok;cur=k;clearGap();renderPage(pageOfAyah(k));
+function go(){const k=Q.k,tok=++Q.tok;cur=k;if(Q.phase==='urdu')Q.phase='play';clearGap();renderPage(pageOfAyah(k));
   const el=SP.querySelector(`[data-k="${k}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
   urls=audioUrls(k);ui=0;counter();
   if(isTz()&&st.tz.order==='gap-first'){Q.phase='wait';loadSrc();pill();
@@ -950,6 +956,9 @@ function go(){const k=Q.k,tok=++Q.tok;cur=k;clearGap();renderPage(pageOfAyah(k))
   Q.phase='play';startSrc();pill()}
 function next(){if(!Q)return;
   if(Q.rep<Q.each){Q.rep++;if(isTz())return go();aud.currentTime=0;aud.play();counter();return}
+  /* Urdu translation once after each ayah (Listen mode, first round, and only when an ayah is new in build-up) */
+  if(st.urdu==='after'&&Q.mode==='listen'&&Q.phase!=='urdu'&&Q.round===1&&(!Q.list||Q.list[Q.li].intro)&&hasUr(Q.k)){
+    Q.phase='urdu';urls=[urUrl(Q.k)];ui=0;startSrc();counter();return}
   if(Q.list){if(Q.li<Q.list.length-1){Q.li++;Q.k=Q.list[Q.li].k;Q.each=Q.list[Q.li].n;Q.rep=1;return go()}
     if(Q.round<Q.times){Q.round++;Q.li=0;Q.k=Q.list[0].k;Q.each=Q.list[0].n;Q.rep=1;return go()}}
   else{if(Q.k<Q.t){Q.k++;Q.rep=1;return go()}
@@ -958,7 +967,7 @@ function next(){if(!Q)return;
 let buildRange=false;   /* set only while the range panel's Play button starts a play */
 /* build-up (the classic hifz method): verse f x times, then f..f+1 once, then f+2 x times, then f..f+2 once, and so on */
 function buildList(f,t,x){if(t-f>59){toast('Build-up works for up to 60 ayat at a time. Choose a shorter range or fewer pages.');return null}
-  const L=[];for(let i=f;i<=t;i++){L.push({k:i,n:x});if(i>f)for(let j=f;j<=i;j++)L.push({k:j,n:1})}return L}
+  const L=[];for(let i=f;i<=t;i++){L.push({k:i,n:x,intro:true});if(i>f)for(let j=f;j<=i;j++)L.push({k:j,n:1})}return L}
 function play(f,t,each,times,sec,mode){if(t<f)[f,t]=[t,f];
   if(isWhole()){if((mode&&mode!=='listen')||buildRange||each>1||times>1)toast('Muhammad Dibirov plays whole surahs only, so repeats, Tasmee\' and build-up are off. Playing the whole surah.');
     return playWholeSurah(f)}
@@ -971,12 +980,13 @@ function play(f,t,each,times,sec,mode){if(t<f)[f,t]=[t,f];
     toast(st.tz.order==='gap-first'?'Tasmee\': recite each ayah in the silence, then listen to check':'Tasmee\': listen, then recite the ayah in the silence')}
   go()}
 function stop(){aud.pause();aud.muted=false;clearGap();setPlaying(false);Q=null;counter();pill()}
-aud.addEventListener('loadedmetadata',()=>{if(cur>=0&&ui===0&&isFinite(aud.duration)&&aud.duration>0&&!durs()[cur]){durs()[cur]=+aud.duration.toFixed(2);saveDur()}});
+aud.addEventListener('loadedmetadata',()=>{if(Q&&Q.phase==='urdu')return;if(cur>=0&&ui===0&&isFinite(aud.duration)&&aud.duration>0&&!durs()[cur]){durs()[cur]=+aud.duration.toFixed(2);saveDur()}});
 aud.addEventListener('ended',()=>{if(!Q)return;if(Q.mode==='surah'){stop();toast('Surah finished — بارك الله فيك');return}
   if(isTz()&&st.tz.order==='play-first'&&Q.phase==='play'){startGap(isFinite(aud.duration)&&aud.duration>0?aud.duration:estDur(Q.k));return}
   next()});
 aud.addEventListener('timeupdate',()=>{if(isTz()&&Q.phase==='play')pill()});
-aud.addEventListener('error',()=>{if(!aud.src||!Q)return;if(ui+1<urls.length){ui++;return Q.phase==='play'?startSrc():loadSrc()}
+aud.addEventListener('error',()=>{if(!aud.src||!Q)return;if(Q.phase==='urdu')return next();   /* missing Urdu file: carry on */
+  if(ui+1<urls.length){ui++;return Q.phase==='play'?startSrc():loadSrc()}
   if(isTz()&&Q.phase!=='play')return;   /* silence goes on with an estimated length */
   stop();toast('The recitation could not load. Check you are online and this file is open in a web browser, not a preview.')});
 function togglePlay(){
@@ -1261,6 +1271,17 @@ $('sDays').onchange=e=>{st.days=Math.max(1,Math.min(60,parseInt(e.target.value)|
 $('sTime').onchange=e=>{st.time=e.target.value||'06:00';save()};
 $('sRec').onchange=e=>{st.rec=e.target.value;save();timesUI();measureSection(st.lock||todaySec())};
 $('sRep').onchange=e=>{st.rep=+e.target.value;save();timesUI()};
+/* ---------- Urdu translation (Jalandhry), made with the ElevenLabs notebook into urdu/ ---------- */
+let URDU={};
+const urKey=k=>surahOf(k)+':'+numOf(k),hasUr=k=>!!URDU[urKey(k)],urUrl=k=>'urdu/'+p3(surahOf(k))+p3(numOf(k))+'.mp3';
+const urA=new Audio();
+function urduUI(){const n=Object.keys(URDU).length;$('urN').textContent=n?`Jalandhry · audio for ${n} ayat`:'Jalandhry · no audio made yet';urduWS()}
+function urduWS(){if(typeof W==='undefined'||!W||$('ws').hidden)return;const t=URDU[urKey(W.k)];
+  $('wsUrdu').hidden=!t;$('wsUrdu').textContent=t||'';$('wsUr').hidden=!t}
+$('wsUr').onclick=()=>{if(!W)return;stop();urA.pause();urA.src=urUrl(W.k);urA.playbackRate=st.spd||1;urA.play().catch(()=>toast('The Urdu audio could not load. Check you are online.'))};
+fetch('urdu/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ayat){URDU=j.ayat;urduUI()}}).catch(()=>{});
+$('sUrdu').value=st.urdu||'off';$('sUrdu').onchange=e=>{st.urdu=e.target.value;save();
+  if(st.urdu==='after'&&!Object.keys(URDU).length)toast('No Urdu audio yet. Make a section with the notebook, upload it, then reopen the app.')};
 $('sPer').value=String(PER);
 $('sPer').onchange=e=>{const to=+e.target.value;if(to===PER)return;
   st.done=convDone(st.done,PER,to);st.lock=st.lock?Math.ceil(((st.lock-1)*PER+1)/to):st.lock;st.per=to;save();location.reload()};
@@ -1454,7 +1475,7 @@ function wsScroll(){const ws=$('ws'),r=$('wsRes');ws.scrollTo({top:r.offsetTop-7
 function openWord(k,i){lastK=k;W={k,s:i,e:i,fresh:true};$('ws').hidden=false;$('wsRes').innerHTML='';wsLast=null;drawWord();
   if(window.innerWidth<700)$('ws').scrollTop=0}
 function wsPhrase(){return corpus()[W.k].ow.slice(W.s,W.e+1).join(' ')}
-function drawWord(){const v=corpus()[W.k],q=wsPhrase();
+function drawWord(){const v=corpus()[W.k],q=wsPhrase();if(typeof urduWS==='function')setTimeout(urduWS);
   $('wsWord').textContent=q;$('wsRef').textContent=`${refTxt(W.k)} · ${SUR[AYS[W.k]-1][1]} · page ${pageOfAyah(W.k)}`;
   const n=v.ow.length,cut=!W.all&&n>14,lo=cut?Math.max(0,W.s-5):0,hi=cut?Math.min(n-1,W.e+5):n-1;
   $('wsChips').innerHTML=(lo>0?'<button class="wc more" data-wall="1">… earlier words</button>':'')+
