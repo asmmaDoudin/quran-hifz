@@ -1,5 +1,5 @@
 // Offline support: the app and its fonts are cached; recitation audio streams live.
-const CACHE = 'quran-hifz-v1';
+const CACHE = 'quran-hifz-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -17,10 +17,13 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === self.location.origin;
   const fonts = /fonts\.(googleapis|gstatic)\.com/.test(url.host);
   if (!sameOrigin && !fonts) return;
+  // Urdu translation audio: straight from the network too (iPhone audio needs untouched range requests).
+  if (sameOrigin && /\/urdu\/.*\.mp3$/.test(url.pathname)) return;
   // Network first for the app itself (so updates arrive), cache as fallback offline.
   e.respondWith(
-    fetch(e.request).then(res => {
-      if (res && (res.ok || res.type === 'opaque')) {
+    // no-cache: always check GitHub for a newer copy, so updates show on the next open
+    fetch(e.request, sameOrigin ? { cache: 'no-cache' } : {}).then(res => {
+      if (res && (res.status === 200 || res.type === 'opaque')) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));
       }
