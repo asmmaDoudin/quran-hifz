@@ -585,12 +585,12 @@ input[type=number]{width:84px;text-align:center}
     <div class="lrow"><span>Repeat each ayah<small>For Listen on Today and in the Mushaf</small></span><select id="sRep">
       <option value="1">1 time</option><option value="2">2 times</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option>
     </select></div>
-    <div class="lrow"><span>Urdu translation<small id="urN">Jalandhry · no audio made yet</small></span><select id="sUrdu"><option value="off">Off</option><option value="after">After each ayah</option></select></div>
+    <div class="lrow"><span>Urdu translation<small id="urN">Jalandhry · no audio made yet</small></span><select id="sUrdu"><option value="off">Off</option><option value="after">After each ayah</option><option value="every">After every repeat</option></select></div>
     <div class="lrow"><span>Speed</span><select id="sSpd">
       <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option>
     </select></div>
   </div>
-  <p class="foot gfoot">Urdu audio (Fateh Muhammad Jalandhry) is made section by section with your ElevenLabs notebook and saved in the app’s <b>urdu</b> folder on GitHub. “After each ayah” plays it in Listen mode, once per ayah. Tap a word to read and hear that ayah’s Urdu.</p>
+  <p class="foot gfoot">Urdu audio (Fateh Muhammad Jalandhry) is made section by section with your ElevenLabs notebook and saved in the app’s <b>urdu</b> folder on GitHub. “After each ayah” plays it in Listen mode once per ayah; “After every repeat” plays it after each recitation of the Arabic. Tap a word to read and hear that ayah’s Urdu.</p>
   <p class="foot gfoot">Muhammad Dibirov has whole-surah recordings for 10 surahs only (Yusuf, Fussilat, Qaf, An-Najm, Ar-Rahman, Al-Mulk, Al-Jinn, Al-Qiyamah, Al-Insan, An-Nazi'at), so repeats and Tasmee' are off with his voice.</p>
 
   <h3 class="gh">Reminders</h3>
@@ -955,7 +955,9 @@ function go(){const k=Q.k,tok=++Q.tok;cur=k;if(Q.phase==='urdu')Q.phase='play';c
     ayahDur(k).then(d=>{if(Q&&Q.tok===tok&&Q.phase==='wait')startGap(d)});return}
   Q.phase='play';startSrc();pill()}
 function next(){if(!Q)return;
-  if(Q.rep<Q.each){Q.rep++;if(isTz())return go();aud.currentTime=0;aud.play();counter();return}
+  /* "After every repeat": Urdu after each time the Arabic is recited (Listen mode) */
+  if(st.urdu==='every'&&Q.mode==='listen'&&Q.phase!=='urdu'&&hasUr(Q.k)){Q.phase='urdu';urls=[urUrl(Q.k)];ui=0;startSrc();counter();return}
+  if(Q.rep<Q.each){Q.rep++;if(isTz()||Q.phase==='urdu')return go();aud.currentTime=0;aud.play();counter();return}
   /* Urdu translation once after each ayah (Listen mode, first round, and only when an ayah is new in build-up) */
   if(st.urdu==='after'&&Q.mode==='listen'&&Q.phase!=='urdu'&&Q.round===1&&(!Q.list||Q.list[Q.li].intro)&&hasUr(Q.k)){
     Q.phase='urdu';urls=[urUrl(Q.k)];ui=0;startSrc();counter();return}
