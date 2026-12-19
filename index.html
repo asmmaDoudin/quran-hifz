@@ -352,6 +352,13 @@ input[type=number]{width:84px;text-align:center}
 @media print{.tabbar,.toolwrap,.tips{display:none!important}.views{margin:0;padding:0}}
 /* urdu */
 .urdu{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;font-size:19px;line-height:2.2;text-align:right;margin:10px 0 4px;color:var(--ink);background:var(--card2);border-radius:12px;padding:6px 14px}
+/* time estimate */
+.est-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.est-top b{font:700 30px var(--sys);color:var(--emx)}.est-top span{color:var(--mute);font-size:15px}
+.est-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--card2);margin:12px 0 8px}
+.est-bar i{display:block;height:100%;width:0;transition:width .25s}.est-bar .a{background:var(--em)}.est-bar .u{background:var(--gold)}.est-bar .s{background:light-dark(#aeaeb2,#636366)}
+.est-leg{margin:0;font-size:14px;color:var(--ink);display:flex;gap:14px;flex-wrap:wrap}.est-leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:6px;background:var(--c)}
+.eta{font:500 13px var(--sys);color:var(--mute);margin-inline-start:8px}.eta:empty{display:none}
+.etabar{height:4px;max-width:420px;margin:6px auto 0;border-radius:3px;background:var(--card2);overflow:hidden}.etabar i{display:block;height:100%;width:0;background:var(--em);transition:width .9s linear}
 /* polish */
 .prog-top{flex-direction:column;align-items:flex-start;gap:2px}
 .chev{white-space:nowrap;flex:none}
@@ -436,7 +443,7 @@ input[type=number]{width:84px;text-align:center}
       <div class="navc"><select id="secSel" class="tsel" aria-label="Section to browse"></select><span class="lbl" id="rLbl">Page 1</span><span class="stime" id="secTime"></span></div>
       <button class="tb navb" id="prevPg">Previous ›</button>
     </div>
-    <div class="playline"><span class="count" id="counter"></span></div>
+    <div class="playline"><span class="count" id="counter"></span><span class="eta" id="eta"></span><div class="etabar" id="etaBar" hidden><i id="etaFill"></i></div></div>
   </div>
   <details class="tips">
     <summary>Tips</summary>
@@ -492,6 +499,14 @@ input[type=number]{width:84px;text-align:center}
     <div class="lrow"><span>Silence length</span><select id="tzFactor"><option value="0.5">0.5× the ayah</option><option value="0.75">0.75× the ayah</option><option value="1">Same as the ayah</option><option value="1.25">1.25× the ayah</option><option value="1.5">1.5× the ayah</option><option value="2">2× the ayah</option><option value="3">3× the ayah</option><option value="4">4× the ayah</option></select></div>
     <label class="lrow"><span>Hide the ayah while I recite</span><input type="checkbox" class="switch" id="tzHide"></label>
   </div>
+  </div>
+
+  <h3 class="gh">Estimated time</h3>
+  <div class="card est" id="estCard">
+    <div class="est-top"><b id="estT">—</b><span id="estEnd"></span></div>
+    <div class="est-bar" id="estBar"><i class="a"></i><i class="u"></i><i class="s"></i></div>
+    <p class="est-leg" id="estLeg"></p>
+    <p class="foot" id="estD"></p>
   </div>
 
   <div class="cta">
@@ -976,13 +991,14 @@ function play(f,t,each,times,sec,mode){if(t<f)[f,t]=[t,f];
   clearGap();
   const bl=buildRange?buildList(f,t,Math.max(1,each|0)):null;if(buildRange&&!bl)return;
   Q={f,t,each:Math.max(1,each|0),times:Math.max(1,times|0),round:1,k:f,rep:1,sec,mode:mode||'listen',tok:0,phase:'play'};
+  if(Q.mode!=='surah'){const E=planTime(f,t,each,times,Q.mode,!!bl);Q.est=E.err?0:E.total;Q.el=0}
   if(bl){Q.list=bl;Q.li=0;Q.k=bl[0].k;Q.each=bl[0].n}
   if(isTz()){/* unlock audio on iPhone/iPad while we still have the tap, so the recitation can start after the silence */
     aud.muted=true;aud.src=audioUrls(f)[0];const pr=aud.play();if(pr)pr.then(()=>{if(Q&&Q.phase!=='play')aud.pause()}).catch(()=>{});
     toast(st.tz.order==='gap-first'?'Tasmee\': recite each ayah in the silence, then listen to check':'Tasmee\': listen, then recite the ayah in the silence')}
   go()}
 function stop(){aud.pause();aud.muted=false;clearGap();setPlaying(false);Q=null;counter();pill()}
-aud.addEventListener('loadedmetadata',()=>{if(Q&&Q.phase==='urdu')return;if(cur>=0&&ui===0&&isFinite(aud.duration)&&aud.duration>0&&!durs()[cur]){durs()[cur]=+aud.duration.toFixed(2);saveDur()}});
+aud.addEventListener('loadedmetadata',()=>{if(Q&&Q.phase==='urdu'){if(isFinite(aud.duration)&&!urD[Q.k]){urD[Q.k]=Math.round(aud.duration*10)/10;try{localStorage.setItem(URD,JSON.stringify(urD))}catch(e){}}return}if(cur>=0&&ui===0&&isFinite(aud.duration)&&aud.duration>0&&!durs()[cur]){durs()[cur]=+aud.duration.toFixed(2);saveDur()}});
 aud.addEventListener('ended',()=>{if(!Q)return;if(Q.mode==='surah'){stop();toast('Surah finished — بارك الله فيك');return}
   if(isTz()&&st.tz.order==='play-first'&&Q.phase==='play'){startGap(isFinite(aud.duration)&&aud.duration>0?aud.duration:estDur(Q.k));return}
   next()});
@@ -1019,13 +1035,54 @@ function showDone(sec){$('mTitle').textContent=`Section ${sec} complete`;
   $('mStart').textContent='Mark as done';$('mStart').onclick=()=>{if(!isDone(sec))st.done.push(sec);save();render();closeM()};
   $('modal').classList.add('show')}
 
+/* ---------- time estimate for Practice, and a time-left tracker while playing ---------- */
+const UR_RATE=0.073,CLIP_GAP=0.25,URD='quranHifzPlanner.urdur';
+let urD={};try{urD=JSON.parse(localStorage.getItem(URD))||{}}catch(e){}
+const arSec=k=>durs()[k]||estDur(k);
+const urSec=k=>urD[k]||(URDU[urKey(k)]||'').length*UR_RATE;
+function planTime(f,t,each,times,mode,build){if(t<f)[f,t]=[t,f];each=Math.max(1,each|0);times=Math.max(1,times|0);
+  const spd=st.spd||1,D=durs();
+  if(isWhole()){const s=surahOf(f),a=ayahId(s,1);let x=0;for(let i=a;i<a+SUR[s-1][4];i++)x+=arSec(i);
+    return {ar:x/spd,ur:0,sil:0,total:x/spd,whole:s,ayat:SUR[s-1][4],plays:1,exact:false}}
+  if(build&&t-f>59)return {err:'Build-up works for up to 60 ayat at a time. Choose a shorter range.'};
+  const L=[];for(let i=f;i<=t;i++){L.push({k:i,n:each,intro:true});if(build&&i>f)for(let j=f;j<=i;j++)L.push({k:j,n:1})}
+  const tz=mode==='tasmee',um=st.urdu||'off';let ar=0,ur=0,sil=0,clips=0,plays=0;
+  for(let r=1;r<=times;r++)for(const e of L){const a=arSec(e.k)/spd;ar+=a*e.n;clips+=e.n;plays+=e.n;
+    if(tz)sil+=e.n*Math.max(1.2,a*st.tz.factor);
+    else if(hasUr(e.k)){if(um==='every'){ur+=e.n*urSec(e.k)/spd;clips+=e.n}else if(um==='after'&&r===1&&e.intro){ur+=urSec(e.k)/spd;clips++}}}
+  let meas=0;for(let i=f;i<=t;i++)if(D[i])meas++;
+  return {ar,ur,sil,total:ar+ur+sil+clips*CLIP_GAP,plays,ayat:t-f+1,exact:meas===t-f+1}}
+function clock(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+  return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`}
+function longDur(s){s=Math.round(s);if(s<60)return s+' sec';const m=Math.round(s/60);if(m<60)return m+' min';const h=Math.floor(m/60),mm=m%60;return h+' h'+(mm?' '+mm+' min':'')}
+function estUI(){if(!$('estT'))return;const {f,t}=st.range;
+  const E=planTime(f,t,+$('eachN').value||1,+$('rangeN').value||1,$('rMode').value,$('rBuild').checked);
+  if(E.err){$('estT').textContent='—';$('estEnd').textContent='';$('estLeg').innerHTML='';$('estD').textContent=E.err;
+    ['a','u','s'].forEach(c=>$('estBar').querySelector('.'+c).style.width='0');return}
+  $('estT').textContent=longDur(E.total);
+  const end=new Date(Date.now()+E.total*1000);
+  $('estEnd').textContent='finishes around '+end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  const T=(E.ar+E.ur+E.sil)||1,seg=[['a',E.ar,'Arabic','var(--em)'],['u',E.ur,'Urdu','var(--gold)'],['s',E.sil,'Your turn (silence)','light-dark(#aeaeb2,#636366)']];
+  seg.forEach(([c,v])=>$('estBar').querySelector('.'+c).style.width=(100*v/T)+'%');
+  $('estLeg').innerHTML=seg.filter(x=>x[1]>0.5).map(([c,v,n,col])=>`<span style="--c:${col}">${n} ${longDur(v)}</span>`).join('');
+  const spd=st.spd||1;
+  $('estD').textContent=E.whole?`Muhammad Dibirov plays the whole of ${SUR[E.whole-1][1]} (${E.ayat} ayat) once; repeats and Tasmee' are off with his voice.`
+    :`${E.ayat} ayat · ${E.plays} recitations${spd!==1?` · at ${spd}× speed`:''} · ${E.exact?'timed from the real recordings':'estimated (exact once the recordings have been played online)'}.`}
+['change','input'].forEach(ev=>{$('v-practice').addEventListener(ev,()=>setTimeout(estUI));$('v-settings').addEventListener(ev,()=>setTimeout(estUI))});
+setInterval(()=>{if(st.tab==='practice')estUI()},30000);   /* keep the finish time current */
+/* tracker: counts only time actually playing or in a running silence */
+setInterval(()=>{if(!Q||!Q.est){$('eta').textContent='';$('etaBar').hidden=true;return}
+  const running=Q.phase==='gap'?Q.gapRun:!aud.paused;if(running)Q.el=(Q.el||0)+1;
+  const left=Q.est-(Q.el||0);$('eta').textContent=left>0?`≈ ${clock(left)} left`:'almost done';
+  $('etaBar').hidden=false;$('etaFill').style.width=Math.min(100,100*(Q.el||0)/Q.est)+'%'},1000);
+
 /* ---------- app views (tab bar) ---------- */
 const VIEWS=['today','read','practice','search','settings'];
 function goView(v,quiet){if(!VIEWS.includes(v))v='today';st.tab=v;save();
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.dataset.view===v));
   document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
   if(!quiet)scrollTo({top:0});
-  if(v==='read')requestAnimationFrame(()=>{lastW=0;fit()})}
+  if(v==='read')requestAnimationFrame(()=>{lastW=0;fit()});if(v==='practice')estUI()}
 $('tabbar').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)goView(b.dataset.v)});
 
 /* ---------- practice: what to practise (section / pages / ayat) ---------- */
@@ -1033,8 +1090,8 @@ function setScope(sc,init){st.scope=sc;save();if(sc==='sec'&&st.lock&&!init)useS
   document.querySelectorAll('#scopeSeg [data-scope]').forEach(b=>b.classList.toggle('on',b.dataset.scope===sc));
   document.querySelectorAll('.scope').forEach(e=>e.classList.toggle('on',e.dataset.scope===sc))}
 $('scopeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(b)setScope(b.dataset.scope)});
-function rangeNowUI(){const {f,t}=st.range;
-  $('rangeNow').innerHTML=`Range: <b>${esc(SUR[surahOf(f)-1][1])} ${numOf(f)} → ${esc(SUR[surahOf(t)-1][1])} ${numOf(t)}</b> · ${t-f+1} ayat · pages ${pageOfAyah(f)}–${pageOfAyah(t)}`}
+function rangeNowUI(){setTimeout(estUI);const {f,t}=st.range;
+  $('rangeNow').innerHTML=`Range: <b>${esc(SUR[surahOf(f)-1][1])} ${numOf(f)} → ${esc(SUR[surahOf(t)-1][1])} ${numOf(t)}</b> · ${t-f+1} ayat · ${pageOfAyah(f)===pageOfAyah(t)?'page '+pageOfAyah(f):'pages '+pageOfAyah(f)+'–'+pageOfAyah(t)}`}
 function modeUI(){$('tzGroup').hidden=$('rMode').value!=='tasmee'}
 $('rMode').addEventListener('change',()=>{st.rmode=$('rMode').value;save();modeUI()});
 
@@ -1277,7 +1334,7 @@ $('sRep').onchange=e=>{st.rep=+e.target.value;save();timesUI()};
 let URDU={};
 const urKey=k=>surahOf(k)+':'+numOf(k),hasUr=k=>!!URDU[urKey(k)],urUrl=k=>'urdu/'+p3(surahOf(k))+p3(numOf(k))+'.mp3';
 const urA=new Audio();
-function urduUI(){const n=Object.keys(URDU).length;$('urN').textContent=n?`Jalandhry · audio for ${n} ayat`:'Jalandhry · no audio made yet';urduWS()}
+function urduUI(){setTimeout(estUI);const n=Object.keys(URDU).length;$('urN').textContent=n?`Jalandhry · audio for ${n} ayat`:'Jalandhry · no audio made yet';urduWS()}
 function urduWS(){if(typeof W==='undefined'||!W||$('ws').hidden)return;const t=URDU[urKey(W.k)];
   $('wsUrdu').hidden=!t;$('wsUrdu').textContent=t||'';$('wsUr').hidden=!t}
 $('wsUr').onclick=()=>{if(!W)return;stop();urA.pause();urA.src=urUrl(W.k);urA.playbackRate=st.spd||1;urA.play().catch(()=>toast('The Urdu audio could not load. Check you are online.'))};
