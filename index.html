@@ -595,6 +595,10 @@ input[type=number]{width:84px;text-align:center}
   <div class="card list">
     <div class="lrow"><span>Reciter</span><select id="sRec">
       <option value="ar.shaatree">أبو بكر الشاطري Abu Bakr Ash-Shaatree</option>
+      <option value="bukhatir">صلاح بو خاطر Salaah Bukhatir</option>
+      <option value="yasersalamah">ياسر سلامة Yaser Salamah</option>
+      <option value="alqatami">ناصر القطامي Nasser Alqatami</option>
+      <option value="rifai">نبيل الرفاعي Nabil Rifa'i (lower quality, 48 kbps)</option>
       <option value="dibirov">محمد ديبيروف Muhammad Dibirov (whole surahs)</option>
     </select></div>
     <div class="lrow"><span>Repeat each ayah<small>For Listen on Today and in the Mushaf</small></span><select id="sRep">
@@ -795,7 +799,7 @@ const KEY='quranHifzPlanner.v1',INK='quranHifzPlanner.ink.';
 let st={start:todayISO(),days:1,time:'06:00',rec:'ar.shaatree',rep:1,spd:1,done:[],lastPop:'',pos:{sec:1,page:1},
   range:{f:0,t:6,each:3,times:5},vis:'show',pen:{c:'#c62828',m:'pen'}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={...st,...s}}catch(e){}
-if(!['ar.shaatree','dibirov'].includes(st.rec))st.rec='ar.shaatree';
+if(!['ar.shaatree','bukhatir','yasersalamah','alqatami','rifai','dibirov'].includes(st.rec))st.rec='ar.shaatree';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 /* convert 'done' sections between section sizes: a new section is done when all its pages were done */
 function convDone(done,from,to){const pages=new Set();done.forEach(k=>{for(let p=(k-1)*from+1;p<=Math.min(k*from,TOTAL);p++)pages.add(p)});
@@ -922,7 +926,7 @@ function markSel(){SP.querySelectorAll('.sel').forEach(e=>e.classList.remove('se
 
 /* ---------- audio queue: listen, or tasmee' (silence for you to recite ⇄ the reciter) ---------- */
 const aud=$('aud');let cur=-1,Q=null,urls=[],ui=0,gapIv=null,gapLast=0;
-const REC={'ar.shaatree':['Abu_Bakr_Ash-Shaatree_128kbps','ar.shaatree'],'ar.alafasy':['Alafasy_128kbps','ar.alafasy'],'ar.husary':['Husary_128kbps','ar.husary'],
+const REC={'ar.shaatree':['Abu_Bakr_Ash-Shaatree_128kbps','ar.shaatree'],'bukhatir':['Salaah_AbdulRahman_Bukhatir_128kbps',null],'yasersalamah':['Yaser_Salamah_128kbps',null],'alqatami':['Nasser_Alqatami_128kbps',null],'rifai':['Nabil_Rifa3i_48kbps',null],'ar.alafasy':['Alafasy_128kbps','ar.alafasy'],'ar.husary':['Husary_128kbps','ar.husary'],
   'ar.minshawi':['Minshawy_Murattal_128kbps','ar.minshawi'],'ar.abdulbasitmurattal':['Abdul_Basit_Murattal_192kbps',''],'ar.mahermuaiqly':['MaherAlMuaiqly128kbps','']};
 const p3=n=>String(n).padStart(3,'0');
 /* Muhammad Dibirov: only whole-surah recordings exist (archive.org), so he plays full surahs, no per-ayah features */
