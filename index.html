@@ -605,11 +605,12 @@ input[type=number]{width:84px;text-align:center}
       <option value="1">1 time</option><option value="2">2 times</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option>
     </select></div>
     <div class="lrow"><span>Urdu translation<small id="urN">Jalandhry · no audio made yet</small></span><select id="sUrdu"><option value="off">Off</option><option value="after">After each ayah</option><option value="every">After every repeat</option></select></div>
+    <div class="lrow"><span>Urdu voice</span><select id="sUrSrc"><option value="shamshad">Shamshad Ali Khan (whole Quran)</option><option value="eleven">My ElevenLabs recordings (Jalandhry)</option></select></div>
     <div class="lrow"><span>Speed</span><select id="sSpd">
       <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option>
     </select></div>
   </div>
-  <p class="foot gfoot">Urdu audio (Fateh Muhammad Jalandhry) is made section by section with your ElevenLabs notebook and saved in the app’s <b>urdu</b> folder on GitHub. “After each ayah” plays it in Listen mode once per ayah; “After every repeat” plays it after each recitation of the Arabic. Tap a word to read and hear that ayah’s Urdu.</p>
+  <p class="foot gfoot">Urdu voice: <b>Shamshad Ali Khan</b> covers every ayah (everyayah.com, needs internet). <b>My ElevenLabs recordings</b> are Fateh Muhammad Jalandhry’s translation, made section by section with your notebook and saved in the app’s <b>urdu</b> folder on GitHub; tapping a word shows its Urdu text. “After each ayah” plays it in Listen mode once per ayah; “After every repeat” plays it after each recitation of the Arabic. Tap a word to read and hear that ayah’s Urdu.</p>
   <p class="foot gfoot">Muhammad Dibirov has whole-surah recordings for 10 surahs only (Yusuf, Fussilat, Qaf, An-Najm, Ar-Rahman, Al-Mulk, Al-Jinn, Al-Qiyamah, Al-Insan, An-Nazi'at), so repeats and Tasmee' are off with his voice.</p>
 
   <h3 class="gh">Reminders</h3>
@@ -1002,7 +1003,7 @@ function play(f,t,each,times,sec,mode){if(t<f)[f,t]=[t,f];
     toast(st.tz.order==='gap-first'?'Tasmee\': recite each ayah in the silence, then listen to check':'Tasmee\': listen, then recite the ayah in the silence')}
   go()}
 function stop(){aud.pause();aud.muted=false;clearGap();setPlaying(false);Q=null;counter();pill()}
-aud.addEventListener('loadedmetadata',()=>{if(Q&&Q.phase==='urdu'){if(isFinite(aud.duration)&&!urD[Q.k]){urD[Q.k]=Math.round(aud.duration*10)/10;try{localStorage.setItem(URD,JSON.stringify(urD))}catch(e){}}return}if(cur>=0&&ui===0&&isFinite(aud.duration)&&aud.duration>0&&!durs()[cur]){durs()[cur]=+aud.duration.toFixed(2);saveDur()}});
+aud.addEventListener('loadedmetadata',()=>{if(Q&&Q.phase==='urdu'){if(isFinite(aud.duration)&&!urD[urDk(Q.k)]){urD[urDk(Q.k)]=Math.round(aud.duration*10)/10;try{localStorage.setItem(URD,JSON.stringify(urD))}catch(e){}}return}if(cur>=0&&ui===0&&isFinite(aud.duration)&&aud.duration>0&&!durs()[cur]){durs()[cur]=+aud.duration.toFixed(2);saveDur()}});
 aud.addEventListener('ended',()=>{if(!Q)return;if(Q.mode==='surah'){stop();toast('Surah finished — بارك الله فيك');return}
   if(isTz()&&st.tz.order==='play-first'&&Q.phase==='play'){startGap(isFinite(aud.duration)&&aud.duration>0?aud.duration:estDur(Q.k));return}
   next()});
@@ -1043,7 +1044,7 @@ function showDone(sec){$('mTitle').textContent=`Section ${sec} complete`;
 const UR_RATE=0.073,CLIP_GAP=0.25,URD='quranHifzPlanner.urdur';
 let urD={};try{urD=JSON.parse(localStorage.getItem(URD))||{}}catch(e){}
 const arSec=k=>durs()[k]||estDur(k);
-const urSec=k=>urD[k]||(URDU[urKey(k)]||'').length*UR_RATE;
+const urSec=k=>urD[urDk(k)]||(urSrc()==='shamshad'?AYL[k]*0.34:(URDU[urKey(k)]||'').length*UR_RATE);
 function planTime(f,t,each,times,mode,build){if(t<f)[f,t]=[t,f];each=Math.max(1,each|0);times=Math.max(1,times|0);
   const spd=st.spd||1,D=durs();
   if(isWhole()){const s=surahOf(f),a=ayahId(s,1);let x=0;for(let i=a;i<a+SUR[s-1][4];i++)x+=arSec(i);
@@ -1336,15 +1337,22 @@ $('sRec').onchange=e=>{st.rec=e.target.value;save();timesUI();measureSection(st.
 $('sRep').onchange=e=>{st.rep=+e.target.value;save();timesUI()};
 /* ---------- Urdu translation (Jalandhry), made with the ElevenLabs notebook into urdu/ ---------- */
 let URDU={};
-const urKey=k=>surahOf(k)+':'+numOf(k),hasUr=k=>!!URDU[urKey(k)],urUrl=k=>'urdu/'+p3(surahOf(k))+p3(numOf(k))+'.mp3';
+const urSrc=()=>st.urSrc||'shamshad';
+const urKey=k=>surahOf(k)+':'+numOf(k);
+const hasUr=k=>urSrc()==='shamshad'?true:!!URDU[urKey(k)];
+const urUrl=k=>urSrc()==='shamshad'?`https://everyayah.com/data/translations/urdu_shamshad_ali_khan_46kbps/${p3(surahOf(k))}${p3(numOf(k))}.mp3`:'urdu/'+p3(surahOf(k))+p3(numOf(k))+'.mp3';
+const urDk=k=>(urSrc()==='shamshad'?'s':'')+k;   /* remembered Urdu lengths, per voice */
 const urA=new Audio();
-function urduUI(){setTimeout(estUI);const n=Object.keys(URDU).length;$('urN').textContent=n?`Jalandhry · audio for ${n} ayat`:'Jalandhry · no audio made yet';urduWS()}
-function urduWS(){if(typeof W==='undefined'||!W||$('ws').hidden)return;const t=URDU[urKey(W.k)];
-  $('wsUrdu').hidden=!t;$('wsUrdu').textContent=t||'';$('wsUr').hidden=!t}
+function urduUI(){setTimeout(estUI);const n=Object.keys(URDU).length;
+  $('urN').textContent=urSrc()==='shamshad'?'Shamshad Ali Khan · every ayah':(n?`Jalandhry · audio for ${n} ayat`:'Jalandhry · no audio made yet');urduWS()}
+function urduWS(){if(typeof W==='undefined'||!W||$('ws').hidden)return;const t=urSrc()==='eleven'?URDU[urKey(W.k)]:'';   /* the text is Jalandhry's: shown with that voice only */
+  $('wsUrdu').hidden=!t;$('wsUrdu').textContent=t||'';$('wsUr').hidden=!hasUr(W.k)}
 $('wsUr').onclick=()=>{if(!W)return;stop();urA.pause();urA.src=urUrl(W.k);urA.playbackRate=st.spd||1;urA.play().catch(()=>toast('The Urdu audio could not load. Check you are online.'))};
 fetch('urdu/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ayat){URDU=j.ayat;urduUI()}}).catch(()=>{});
+$('sUrSrc').value=urSrc();$('sUrSrc').onchange=e=>{st.urSrc=e.target.value;save();urduUI()};
+setTimeout(urduUI);
 $('sUrdu').value=st.urdu||'off';$('sUrdu').onchange=e=>{st.urdu=e.target.value;save();
-  if(st.urdu==='after'&&!Object.keys(URDU).length)toast('No Urdu audio yet. Make a section with the notebook, upload it, then reopen the app.')};
+  if(st.urdu!=='off'&&urSrc()==='eleven'&&!Object.keys(URDU).length)toast('No Urdu audio yet. Make a section with the notebook, upload it, then reopen the app.')};
 $('sPer').value=String(PER);
 $('sPer').onchange=e=>{const to=+e.target.value;if(to===PER)return;
   st.done=convDone(st.done,PER,to);st.lock=st.lock?Math.ceil(((st.lock-1)*PER+1)/to):st.lock;st.per=to;save();location.reload()};
