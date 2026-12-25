@@ -385,7 +385,7 @@ input[type=number]{width:84px;text-align:center}
 .wc2{flex:0 0 auto;min-width:86px;max-width:170px;background:var(--card);border:1px solid light-dark(#efe7d3,#3a3a3c);border-radius:10px;padding:4px 6px 6px;display:grid;gap:2px;justify-items:center}
 .wa-ar{border:0;background:none;font:26px/1.6 Hafs,serif;color:var(--qink);cursor:pointer;padding:0 4px;border-radius:8px;min-height:40px}
 .wa-ar:hover,.wa-ar:focus-visible{background:var(--tint)}
-.wa-tr{position:relative;width:100%;min-height:56px;display:grid;place-items:center}
+.wa-tr{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;position:relative;width:100%;min-height:56px;display:grid;place-items:center}
 .wa-ghost{font:22px/1.9 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;color:light-dark(#b9ad8e,#7c7466);text-align:center;padding:0 4px}
 .wbw.hideur .wa-ghost{visibility:hidden}
 .wa-tr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
@@ -1152,11 +1152,14 @@ requestAnimationFrame(rvTick);
 /* ---------- Urdu word-by-word page (Quran.com) with tracing ---------- */
 const wbwMem={};
 function wbwFetch(p){if(wbwMem[p])return Promise.resolve(wbwMem[p]);
-  const q=`verses/by_page/${p}?words=true&word_translation_language=ur&word_fields=text_uthmani&per_page=50`;
+  const q=`verses/by_page/${p}?words=true&language=ur&word_translation_language=ur&word_fields=text_uthmani&per_page=50`;
   const urls=[`https://api.quran.com/api/v4/${q}`,`https://api.qurancdn.com/api/qdc/${q}`];
   const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r});
-  const viaCache=u=>('caches' in self)?caches.open('quran-wbw').then(c=>c.match(u).then(m=>m||get(u).then(r=>{c.put(u,r.clone());return r}))):get(u);
-  return viaCache(urls[0]).catch(()=>viaCache(urls[1])).then(r=>r.json()).then(j=>wbwMem[p]=j.verses)}
+  const viaCache=u=>('caches' in self)?caches.open('quran-wbw-ur').then(c=>c.match(u).then(m=>m||get(u).then(r=>{c.put(u,r.clone());return r}))):get(u);
+  const isUr=j=>{const w=(j.verses||[]).flatMap(v=>v.words||[]).find(w=>w.char_type_name==='word');return w&&w.translation&&/[\u0600-\u06FF]/.test(w.translation.text||'')};
+  const load=u=>viaCache(u).then(r=>r.json()).then(j=>{if(!isUr(j)){if('caches' in self)caches.open('quran-wbw-ur').then(c=>c.delete(u));throw new Error('not urdu')}return j});
+  if('caches' in self)caches.delete('quran-wbw');
+  return load(urls[0]).catch(()=>load(urls[1])).then(j=>wbwMem[p]=j.verses)}
 let wbwPage=0;
 function wbwShow(p){wbwPage=p;$('wbwPg').textContent='· صفحہ '+String(p).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
   $('wbwMsg').textContent='Loading the Urdu meanings…';$('wbwBody').textContent='';
