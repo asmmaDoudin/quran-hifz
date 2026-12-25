@@ -693,7 +693,10 @@ input[type=number]{width:84px;text-align:center}
       <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option>
     </select></div>
     <div class="lrow"><span>Urdu translation speed</span><select id="sUrSpd">
-      <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option>
+      <option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option>
+    </select></div>
+    <div class="lrow"><span>Slow Urdu sound<br><small class="mute">below 1×</small></span><select id="sUrSmooth">
+      <option value="0">Normal voice (can sound wobbly)</option><option value="1">Smooth (deeper voice)</option>
     </select></div>
   </div>
   <p class="foot gfoot">Urdu voice: <b>Shamshad Ali Khan</b> covers every ayah (everyayah.com, needs internet). <b>My ElevenLabs recordings</b> are Fateh Muhammad Jalandhry’s translation, made section by section with your notebook and saved in the app’s <b>urdu</b> folder on GitHub. Both read Jalandhry’s translation, so its text shows in a bubble while the Urdu plays, and when you tap a word. “After each ayah” plays the Urdu in Listen mode once per ayah; “After every repeat” plays it after each recitation of the Arabic.</p>
@@ -1034,6 +1037,9 @@ const isTz=()=>!!Q&&Q.mode==='tasmee';
 const estDur=k=>AYL[k]*(RATE[st.rec]||.31);
 function setPlaying(p){$('playBtn').textContent=p?'❚❚ Pause':'▶ Play';$('tzPause').textContent=p?'❚❚ Pause':'▶ Resume'}
 const rateNow=()=>Q&&Q.phase==='urdu'?(st.urSpd||1):st.spd;
+/* below 1×, keeping the pitch makes the browser stretch the sound (wobbly); letting the pitch drop plays it smoothly, like a slowed record */
+function pitchRule(a){const smooth=!!st.urSmooth&&a.playbackRate<1&&(a!==aud||(Q&&Q.phase==='urdu'));try{a.preservesPitch=!smooth;a.webkitPreservesPitch=!smooth;a.mozPreservesPitch=!smooth}catch(_){}}
+['ratechange','play'].forEach(ev=>aud.addEventListener(ev,()=>pitchRule(aud)));
 function loadSrc(){if(aud.src!==urls[ui])aud.src=urls[ui];aud.playbackRate=rateNow()}
 function playNow(){aud.muted=false;aud.playbackRate=rateNow();
   aud.play().then(()=>{setPlaying(true);pill()}).catch(err=>{if(err&&err.name==='NotAllowedError'){setPlaying(false);if(isTz())toast('Tap ▶ Resume to hear the recitation')}})}
@@ -1552,7 +1558,7 @@ const urKey=k=>surahOf(k)+':'+numOf(k);
 const hasUr=k=>urSrc()==='shamshad'?true:!!URDU[urKey(k)];
 const urUrl=k=>urSrc()==='shamshad'?`https://everyayah.com/data/translations/urdu_shamshad_ali_khan_46kbps/${p3(surahOf(k))}${p3(numOf(k))}.mp3`:'urdu/'+p3(surahOf(k))+p3(numOf(k))+'.mp3';
 const urDk=k=>(urSrc()==='shamshad'?'s':'')+k;   /* remembered Urdu lengths, per voice */
-const urA=new Audio();
+const urA=new Audio();['ratechange','play'].forEach(ev=>urA.addEventListener(ev,()=>pitchRule(urA)));
 /* Jalandhry's Urdu text (Shamshad Ali Khan reads this translation): one surah at a time from alquran.cloud, kept offline in the browser cache */
 const jalMem={};
 function jalSurah(s){if(jalMem[s])return Promise.resolve(jalMem[s]);const url=`https://api.alquran.cloud/v1/surah/${s}/ur.jalandhry`;
@@ -1585,6 +1591,7 @@ $('sPer').value=String(PER);
 $('sPer').onchange=e=>{const to=+e.target.value;if(to===PER)return;
   st.done=convDone(st.done,PER,to);st.lock=st.lock?Math.ceil(((st.lock-1)*PER+1)/to):st.lock;st.per=to;save();location.reload()};
 $('sSpd').onchange=e=>{st.spd=+e.target.value;aud.playbackRate=rateNow();save();timesUI()};
+$('sUrSmooth').value=st.urSmooth?'1':'0';$('sUrSmooth').onchange=e=>{st.urSmooth=e.target.value==='1';save();pitchRule(aud);pitchRule(urA)};
 $('sUrSpd').value=String(st.urSpd||1);$('sUrSpd').onchange=e=>{st.urSpd=+e.target.value;aud.playbackRate=rateNow();urA.playbackRate=st.urSpd;save()};
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));
   const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
