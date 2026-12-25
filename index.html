@@ -378,17 +378,27 @@ input[type=number]{width:84px;text-align:center}
 .wbw-head b{font:700 20px "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic",serif;color:var(--emx)}.wbw-head small{font:500 13px var(--sys);color:var(--mute)}
 .wbw-btns{display:flex;gap:6px}.wbw-btns .tb{min-height:32px;padding:5px 12px;font-size:13px;background:var(--card2)}
 .wbw-msg{margin:6px 0;font-size:14px;color:var(--mute)}.wbw-msg:empty{display:none}
-.wa{padding:8px 0 10px;border-top:.5px solid var(--sep)}.wa:first-child{border-top:0}
-.wa.cur{background:var(--tint);border-radius:10px}
-.wa-h{font:13px var(--sys);color:var(--mute);margin:0 4px 6px;direction:ltr;text-align:right}
-.wcards{display:flex;flex-wrap:wrap;gap:8px}
-.wc2{flex:0 0 auto;min-width:86px;max-width:170px;background:var(--card);border:1px solid light-dark(#efe7d3,#3a3a3c);border-radius:10px;padding:4px 6px 6px;display:grid;gap:2px;justify-items:center}
-.wa-ar{border:0;background:none;font:26px/1.6 Hafs,serif;color:var(--qink);cursor:pointer;padding:0 4px;border-radius:8px;min-height:40px}
-.wa-ar:hover,.wa-ar:focus-visible{background:var(--tint)}
-.wa-tr{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;position:relative;width:100%;min-height:56px;display:grid;place-items:center}
-.wa-ghost{font:22px/1.9 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;color:light-dark(#b9ad8e,#7c7466);text-align:center;padding:0 4px}
-.wbw.hideur .wa-ghost{visibility:hidden}
+#wbwBody{--lh:54px;--mg:64px;position:relative;padding:var(--lh) 0 calc(var(--lh)/2);
+  background:
+   repeating-linear-gradient(to bottom,transparent 0 16px,light-dark(#eef0f3,#111) 16px 27px) right 0 top 0/22px 100% no-repeat,
+   linear-gradient(to right,#3d3d3d,#8a8a8a 50%,#3d3d3d) right 4px top 0/14px 100% no-repeat,
+   linear-gradient(to left,transparent var(--mg),light-dark(#e6a3a3,#8a4b4b) var(--mg) calc(var(--mg) + 1.5px),transparent calc(var(--mg) + 1.5px)),
+   repeating-linear-gradient(to bottom,transparent 0 calc(var(--lh) - 1px),light-dark(#a9d6e8,#2f5664) calc(var(--lh) - 1px) var(--lh));
+  background-color:light-dark(#fff,#1c1c1e);border-radius:6px}
+.wbw{background:light-dark(#eef0f3,#111)}
+.nb{display:grid;grid-template-columns:var(--mg) minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1.3fr);height:var(--lh);align-items:end;direction:rtl}
+.nb.cur{background:light-dark(rgba(11,110,87,.08),rgba(80,200,160,.12))}
+.nb-no{align-self:center;justify-self:center;font:600 13px var(--sys);color:light-dark(#c06a6a,#d99);padding-right:20px}
+.nb-ar,.nb-ur{border:0;background:none;cursor:pointer;white-space:nowrap;overflow:hidden;padding:0 8px;min-width:0;text-align:right;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.nb-ar{font:26px/1.75 Hafs,serif;color:var(--qink)}
+.nb-ur{font:21px/2.45 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;color:var(--emx)}
+.nb-ar:hover,.nb-ur:hover,.nb-ar:focus-visible,.nb-ur:focus-visible{background:var(--tint)}
+.nb-ur.say{background:var(--tint)}
+.wa-tr{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;position:relative;height:100%;min-width:0;border-right:1px dashed light-dark(#d8e8ef,#2f5664);display:flex;align-items:flex-end}
+.wa-ghost{font:21px/2.45 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;color:light-dark(#cfd6da,#4a5358);white-space:nowrap;overflow:hidden;padding:0 10px;width:100%;text-align:right}
+.wbw.hideur .wa-ghost,.wbw.hideur .nb-ur{visibility:hidden}
 .wa-tr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+@media(max-width:520px){#wbwBody{--mg:46px;--lh:50px}.nb-no{padding-right:16px;font-size:11px}.nb-ar{font-size:22px}.nb-ur,.wa-ghost{font-size:17px}}
 /* polish */
 .prog-top{flex-direction:column;align-items:flex-start;gap:2px}
 .chev{white-space:nowrap;flex:none}
@@ -474,7 +484,7 @@ input[type=number]{width:84px;text-align:center}
       <div class="wbw-head"><b>اردو معانی <small id="wbwPg"></small></b><span class="wbw-btns"><button class="tb" id="wbwHide" aria-pressed="false">Hide Urdu</button><button class="tb" id="wbwClear">Clear tracing</button></span></div>
       <p class="wbw-msg" id="wbwMsg"></p>
       <div id="wbwBody" dir="rtl"></div>
-      <p class="foot">Trace each Urdu meaning with your finger or Apple Pencil. Tap an Arabic word to hear it. Meanings: Quran.com word-by-word (Urdu).</p>
+      <p class="foot">Tap the Arabic or the Urdu word to hear it. Trace the faint Urdu with your finger or Apple Pencil. Meanings: Quran.com word-by-word (Urdu).</p>
     </aside>
     </div>
     <div class="nav">
@@ -1166,27 +1176,34 @@ function wbwShow(p){wbwPage=p;$('wbwPg').textContent='· صفحہ '+String(p).re
   wbwFetch(p).then(vs=>{if(wbwPage!==p)return;$('wbwMsg').textContent='';const body=$('wbwBody');
     vs.forEach(v=>{const [s,a]=v.verse_key.split(':').map(Number),k=ayahId(s,a);
       const words=v.words.filter(w=>w.char_type_name==='word'),dom=[...SP.querySelectorAll(`.w[data-k="${k}"]`)];
-      const sec=document.createElement('section');sec.className='wa';sec.dataset.k=k;
-      const h=document.createElement('div');h.className='wa-h';h.textContent=`${SUR[s-1][1]} ${a}`;sec.append(h);
-      const row=document.createElement('div');row.className='wcards';
-      words.forEach((w,i)=>{const c=document.createElement('div');c.className='wc2';
-        const ar=document.createElement('button');ar.className='wa-ar';ar.lang='ar';ar.dir='rtl';
+      words.forEach((w,i)=>{const row=document.createElement('div');row.className='nb';row.dataset.k=k;
+        const no=document.createElement('span');no.className='nb-no';if(i===0){no.textContent=`${s}:${a}`;no.title=`${SUR[s-1][1]} ${a}`}
+        const ar=document.createElement('button');ar.className='nb-ar';ar.lang='ar';ar.dir='rtl';
         ar.textContent=(dom.length===words.length?dom[i].textContent:(w.text_uthmani||w.text)).replace(/[\u06DD\u0660-\u0669\u06F0-\u06F9]/g,'').trim();
-        ar.setAttribute('aria-label','Hear the word');if(w.audio_url)ar.onclick=()=>{urA.pause();urA.src='https://audio.qurancdn.com/'+w.audio_url;urA.playbackRate=1;urA.play().catch(()=>{})};
+        ar.setAttribute('aria-label','Hear the Arabic word');if(w.audio_url)ar.onclick=()=>{try{speechSynthesis.cancel()}catch(_){};wA.onended=wA.onerror=null;document.querySelectorAll('.nb-ur.say').forEach(e=>e.classList.remove('say'));wA.src='https://audio.qurancdn.com/'+w.audio_url;wA.play().catch(()=>{})};
+        const ut=(w.translation&&w.translation.text)||'';
+        const ur=document.createElement('button');ur.className='nb-ur';ur.lang='ur';ur.dir='rtl';ur.textContent=ut;ur.setAttribute('aria-label','Hear the Urdu: '+ut);ur.onclick=()=>urSay(ut,ur);
         const tr=document.createElement('div');tr.className='wa-tr';
-        const g=document.createElement('span');g.className='wa-ghost';g.lang='ur';g.dir='rtl';g.textContent=(w.translation&&w.translation.text)||'';
-        const cv=document.createElement('canvas');cv.setAttribute('aria-label','Trace: '+g.textContent);tr.append(g,cv);
-        c.append(ar,tr);row.append(c)});
-      sec.append(row);body.append(sec)});
-    requestAnimationFrame(()=>{body.querySelectorAll('.wa-tr canvas').forEach(traceInit);wbwCur()})})
+        const g=document.createElement('span');g.className='wa-ghost';g.lang='ur';g.dir='rtl';g.textContent=ut;
+        const cv=document.createElement('canvas');cv.setAttribute('aria-label','Trace: '+ut);tr.append(g,cv);
+        row.append(no,ar,ur,tr);body.append(row)})});
+    requestAnimationFrame(()=>{body.querySelectorAll('.nb-ar,.nb-ur,.wa-ghost').forEach(lnFit);body.querySelectorAll('.wa-tr canvas').forEach(traceInit);wbwCur()})})
   .catch(()=>{if(wbwPage===p)$('wbwMsg').textContent='Couldn’t load the Urdu meanings. Check you are online, then turn the page or tap 📝 اردو again.'})}
+function lnFit(e){let f=parseFloat(getComputedStyle(e).fontSize),n=0;while(e.scrollWidth>e.clientWidth+1&&f>11&&n++<14){f-=1.5;e.style.fontSize=f+'px'}}
+/* Urdu word audio: Google's Urdu voice, or the device's Urdu voice if offline */
+const wA=new Audio();
+function urSay(t,btn){if(!t)return;wA.pause();try{speechSynthesis.cancel()}catch(_){}
+  document.querySelectorAll('.nb-ur.say').forEach(e=>e.classList.remove('say'));btn&&btn.classList.add('say');const done=()=>btn&&btn.classList.remove('say');
+  const dev=()=>{try{const v=speechSynthesis.getVoices().find(v=>/^ur/i.test(v.lang));const u=new SpeechSynthesisUtterance(t);u.lang='ur-PK';if(v)u.voice=v;u.rate=.9;u.onend=u.onerror=done;speechSynthesis.speak(u)}catch(_){done()}};
+  if(!navigator.onLine){dev();return}
+  wA.onended=done;wA.onerror=()=>{wA.onerror=null;wA.onended=null;dev()};wA.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ur&q='+encodeURIComponent(t);wA.play().catch(()=>dev())}
 function traceInit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);
   const x=cv.getContext('2d');x.scale(d,d);x.lineCap=x.lineJoin='round';x.lineWidth=3.2;x.strokeStyle='#0b6e57';let last=null;
   cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){};const b=cv.getBoundingClientRect();last=[e.clientX-b.left,e.clientY-b.top];e.preventDefault()};
   cv.onpointermove=e=>{if(!last)return;const b=cv.getBoundingClientRect(),p=[e.clientX-b.left,e.clientY-b.top];
     x.lineWidth=e.pointerType==='pen'&&e.pressure?1.5+e.pressure*4:3.2;x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();last=p};
   cv.onpointerup=cv.onpointercancel=()=>{last=null}}
-function wbwCur(){if(!st.learn)return;const k=Q?cur:-1;document.querySelectorAll('#wbwBody .wa').forEach(e=>e.classList.toggle('cur',+e.dataset.k===k))}
+function wbwCur(){if(!st.learn)return;const k=Q?cur:-1;document.querySelectorAll('#wbwBody .nb').forEach(e=>e.classList.toggle('cur',+e.dataset.k===k))}
 function learnUI(){$('learnBtn').setAttribute('aria-pressed',st.learn?'true':'false');$('learnBtn').classList.toggle('on',!!st.learn);
   $('lw').classList.toggle('on',!!st.learn);$('wbw').hidden=!st.learn;lastTwo=twoUp();renderPage(curPage,true)}
 $('learnBtn').onclick=()=>{st.learn=!st.learn;save();learnUI()};
