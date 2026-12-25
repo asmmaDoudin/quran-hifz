@@ -695,8 +695,8 @@ input[type=number]{width:84px;text-align:center}
     <div class="lrow"><span>Urdu translation speed</span><select id="sUrSpd">
       <option value="0.5">0.5×</option><option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option>
     </select></div>
-    <div class="lrow"><span>Slow Urdu sound<br><small class="mute">below 1×</small></span><select id="sUrSmooth">
-      <option value="w">Natural voice, pause after each word</option><option value="n">Natural voice, longer pauses between phrases</option><option value="p">Smooth, deeper voice</option><option value="s">Stretched (can sound wobbly)</option>
+    <div class="lrow"><span>Urdu playback style<br><small class="mute">pauses apply below 1×; build-up at any speed</small></span><select id="sUrSmooth">
+      <option value="c">Build up word by word (1, 1–2, 1–2–3 …)</option><option value="w">Natural voice, pause after each word</option><option value="n">Natural voice, longer pauses between phrases</option><option value="p">Smooth, deeper voice</option><option value="s">Stretched (can sound wobbly)</option>
     </select></div>
   </div>
   <p class="foot gfoot">Urdu voice: <b>Shamshad Ali Khan</b> covers every ayah (everyayah.com, needs internet). <b>My ElevenLabs recordings</b> are Fateh Muhammad Jalandhry’s translation, made section by section with your notebook and saved in the app’s <b>urdu</b> folder on GitHub. Both read Jalandhry’s translation, so its text shows in a bubble while the Urdu plays, and when you tap a word. “After each ayah” plays the Urdu in Listen mode once per ayah; “After every repeat” plays it after each recitation of the Arabic.</p>
@@ -1036,8 +1036,8 @@ st.tz={order:'gap-first',factor:1,hide:true,...(st.tz||{})};
 const isTz=()=>!!Q&&Q.mode==='tasmee';
 const estDur=k=>AYL[k]*(RATE[st.rec]||.31);
 function setPlaying(p){$('playBtn').textContent=p?'❚❚ Pause':'▶ Play';$('tzPause').textContent=p?'❚❚ Pause':'▶ Resume'}
-const urSlow=()=>['w','n','p','s'].includes(st.urSlow)?st.urSlow:'w';
-const natural=()=>urSlow()==='w'||urSlow()==='n';
+const urSlow=()=>['c','w','n','p','s'].includes(st.urSlow)?st.urSlow:'w';
+const natural=()=>['c','w','n'].includes(urSlow());
 const rateNow=()=>Q&&Q.phase==='urdu'?((st.urSpd||1)<1&&natural()?1:(st.urSpd||1)):st.spd;
 /* below 1×, keeping the pitch makes the browser stretch the sound (wobbly); letting the pitch drop plays it smoothly, like a slowed record */
 function pitchRule(a){const smooth=urSlow()==='p'&&a.playbackRate<1&&(a!==aud||(Q&&Q.phase==='urdu'));try{a.preservesPitch=!smooth;a.webkitPreservesPitch=!smooth;a.mozPreservesPitch=!smooth}catch(_){}}
@@ -1057,10 +1057,17 @@ function natGaps(url){if(natMem.has(url))return natMem.get(url);
       return {dur,gaps,words}}).catch(()=>null);
   natMem.set(url,p);return p}
 function natStop(){if(nat&&nat.iv)clearInterval(nat.iv);nat=null}
-function natStart(){natStop();if(!(Q&&Q.phase==='urdu'&&natural()&&(st.urSpd||1)<1))return;
+function natStart(){natStop();if(!(Q&&Q.phase==='urdu'&&(urSlow()==='c'||natural()&&(st.urSpd||1)<1)))return;
   const url=aud.src,tok={url,gaps:[],per:0,hold:false};nat=tok;
   natGaps(url).then(g=>{if(nat!==tok||aud.src!==url)return;
     if(!g){aud.playbackRate=st.urSpd||1;return}             // could not read the file: slow it the usual way
+    if(urSlow()==='c'){                                     // build-up: word 1, words 1–2, 1–2–3 … then the whole ayah
+      const ends=[...g.words.map(x=>x.t),Infinity];let i=0;const gap=Math.min(1.2,.45/Math.min(1,st.urSpd||1))*1000;
+      tok.iv=setInterval(()=>{if(nat!==tok||!Q||Q.phase!=='urdu'||aud.src!==url){if(nat===tok)natStop();else clearInterval(tok.iv);return}
+        if(tok.hold||aud.paused||i>=ends.length-1)return;
+        if(aud.currentTime>=ends[i]){tok.hold=true;aud.pause();
+          setTimeout(()=>{if(nat===tok&&tok.hold){tok.hold=false;i++;aud.currentTime=0;aud.play().catch(()=>{})}},gap)}},25);
+      return}
     // target time = clip ÷ speed. Lengthen real pauses (at most 1 s each); any time still missing comes from a gentle slow-down, never below 0.85×
     const G=urSlow()==='w'&&g.words.length?g.words:g.gaps,cap=urSlow()==='w'?.8:1;
     const spd=st.urSpd||1,T=g.dur/spd,n=G.length;let per=n?Math.min(cap,(T-g.dur)/n):0;
