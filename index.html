@@ -696,7 +696,7 @@ input[type=number]{width:84px;text-align:center}
       <option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option>
     </select></div>
     <div class="lrow"><span>Slow Urdu sound<br><small class="mute">below 1×</small></span><select id="sUrSmooth">
-      <option value="0">Normal voice (can sound wobbly)</option><option value="1">Smooth (deeper voice)</option>
+      <option value="n">Natural voice, longer pauses</option><option value="p">Smooth, deeper voice</option><option value="s">Stretched (can sound wobbly)</option>
     </select></div>
   </div>
   <p class="foot gfoot">Urdu voice: <b>Shamshad Ali Khan</b> covers every ayah (everyayah.com, needs internet). <b>My ElevenLabs recordings</b> are Fateh Muhammad Jalandhry’s translation, made section by section with your notebook and saved in the app’s <b>urdu</b> folder on GitHub. Both read Jalandhry’s translation, so its text shows in a bubble while the Urdu plays, and when you tap a word. “After each ayah” plays the Urdu in Listen mode once per ayah; “After every repeat” plays it after each recitation of the Arabic.</p>
@@ -1036,10 +1036,35 @@ st.tz={order:'gap-first',factor:1,hide:true,...(st.tz||{})};
 const isTz=()=>!!Q&&Q.mode==='tasmee';
 const estDur=k=>AYL[k]*(RATE[st.rec]||.31);
 function setPlaying(p){$('playBtn').textContent=p?'❚❚ Pause':'▶ Play';$('tzPause').textContent=p?'❚❚ Pause':'▶ Resume'}
-const rateNow=()=>Q&&Q.phase==='urdu'?(st.urSpd||1):st.spd;
+const urSlow=()=>['n','p','s'].includes(st.urSlow)?st.urSlow:'n';
+const rateNow=()=>Q&&Q.phase==='urdu'?((st.urSpd||1)<1&&urSlow()==='n'?1:(st.urSpd||1)):st.spd;
 /* below 1×, keeping the pitch makes the browser stretch the sound (wobbly); letting the pitch drop plays it smoothly, like a slowed record */
-function pitchRule(a){const smooth=!!st.urSmooth&&a.playbackRate<1&&(a!==aud||(Q&&Q.phase==='urdu'));try{a.preservesPitch=!smooth;a.webkitPreservesPitch=!smooth;a.mozPreservesPitch=!smooth}catch(_){}}
+function pitchRule(a){const smooth=urSlow()==='p'&&a.playbackRate<1&&(a!==aud||(Q&&Q.phase==='urdu'));try{a.preservesPitch=!smooth;a.webkitPreservesPitch=!smooth;a.mozPreservesPitch=!smooth}catch(_){}}
 ['ratechange','play'].forEach(ev=>aud.addEventListener(ev,()=>pitchRule(aud)));
+/* Natural slow Urdu: play at 1× in the real voice and lengthen the pauses between phrases.
+   The pauses are found by reading the audio file once (quiet stretches of 0.12 s or more). */
+const natMem=new Map();let nat=null,natCtx=null;
+function natGaps(url){if(natMem.has(url))return natMem.get(url);
+  const p=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>{const C=window.AudioContext||window.webkitAudioContext;natCtx=natCtx||new C();
+      return new Promise((res,rej)=>natCtx.decodeAudioData(b,res,rej))})
+    .then(buf=>{const d=buf.getChannelData(0),sr=buf.sampleRate,win=Math.max(1,Math.round(sr*.02)),rms=[];
+      for(let i=0;i+win<=d.length;i+=win){let t=0;for(let j=i;j<i+win;j++)t+=d[j]*d[j];rms.push(Math.sqrt(t/win))}
+      const srt=[...rms].sort((a,b)=>a-b),loud=srt[Math.floor(srt.length*.95)]||0,th=loud*.1,dur=buf.duration,gaps=[];
+      for(let i=0;i<rms.length;){if(rms[i]<th){let j=i;while(j<rms.length&&rms[j]<th)j++;const a=i*.02,b=j*.02;if(b-a>=.12&&a>.3&&b<dur-.3)gaps.push((a+b)/2);i=j}else i++}
+      return {dur,gaps}}).catch(()=>null);
+  natMem.set(url,p);return p}
+function natStop(){if(nat&&nat.iv)clearInterval(nat.iv);nat=null}
+function natStart(){natStop();if(!(Q&&Q.phase==='urdu'&&urSlow()==='n'&&(st.urSpd||1)<1))return;
+  const url=aud.src,tok={url,gaps:[],per:0,hold:false};nat=tok;
+  natGaps(url).then(g=>{if(nat!==tok||aud.src!==url)return;
+    if(!g||!g.gaps.length){aud.playbackRate=st.urSpd||1;return}             // could not read the file: slow it the usual way
+    const extra=g.dur*(1/(st.urSpd||1)-1);tok.per=Math.min(2.5,extra/g.gaps.length);
+    tok.gaps=g.gaps.filter(t=>t>aud.currentTime);
+    tok.iv=setInterval(()=>{if(nat!==tok||!Q||Q.phase!=='urdu'||aud.src!==url){if(nat===tok)natStop();else clearInterval(tok.iv);return}
+      if(tok.hold||aud.paused||!tok.gaps.length)return;
+      if(aud.currentTime>=tok.gaps[0]){tok.gaps.shift();tok.hold=true;aud.pause();
+        setTimeout(()=>{if(nat===tok&&tok.hold){tok.hold=false;aud.play().catch(()=>{})}},tok.per*1000)}},30)})}
+aud.addEventListener('playing',()=>{if(Q&&Q.phase==='urdu'){if(!nat||nat.url!==aud.src)natStart()}else if(nat)natStop()});
 function loadSrc(){if(aud.src!==urls[ui])aud.src=urls[ui];aud.playbackRate=rateNow()}
 function playNow(){aud.muted=false;aud.playbackRate=rateNow();
   aud.play().then(()=>{setPlaying(true);pill()}).catch(err=>{if(err&&err.name==='NotAllowedError'){setPlaying(false);if(isTz())toast('Tap ▶ Resume to hear the recitation')}})}
@@ -1109,6 +1134,7 @@ aud.addEventListener('error',()=>{if(!aud.src||!Q)return;if(Q.phase==='urdu')ret
   if(isTz()&&Q.phase!=='play')return;   /* silence goes on with an estimated length */
   stop();toast('The recitation could not load. Check you are online and this file is open in a web browser, not a preview.')});
 function togglePlay(){
+  if(nat&&nat.hold){nat.hold=false;setPlaying(false);pill();return true}
   if(Q&&Q.phase==='gap'){Q.gapRun?pauseGap():resumeGap();return true}
   if(Q&&!aud.paused){aud.pause();setPlaying(false);pill();return true}
   if(Q&&aud.src){playNow();return true}return false}
@@ -1591,8 +1617,8 @@ $('sPer').value=String(PER);
 $('sPer').onchange=e=>{const to=+e.target.value;if(to===PER)return;
   st.done=convDone(st.done,PER,to);st.lock=st.lock?Math.ceil(((st.lock-1)*PER+1)/to):st.lock;st.per=to;save();location.reload()};
 $('sSpd').onchange=e=>{st.spd=+e.target.value;aud.playbackRate=rateNow();save();timesUI()};
-$('sUrSmooth').value=st.urSmooth?'1':'0';$('sUrSmooth').onchange=e=>{st.urSmooth=e.target.value==='1';save();pitchRule(aud);pitchRule(urA)};
-$('sUrSpd').value=String(st.urSpd||1);$('sUrSpd').onchange=e=>{st.urSpd=+e.target.value;aud.playbackRate=rateNow();urA.playbackRate=st.urSpd;save()};
+$('sUrSmooth').value=urSlow();$('sUrSmooth').onchange=e=>{st.urSlow=e.target.value;save();if(Q&&Q.phase==='urdu'){aud.playbackRate=rateNow();natStart()}pitchRule(aud);pitchRule(urA)};
+$('sUrSpd').value=String(st.urSpd||1);$('sUrSpd').onchange=e=>{st.urSpd=+e.target.value;aud.playbackRate=rateNow();if(Q&&Q.phase==='urdu')natStart();urA.playbackRate=st.urSpd;save()};
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));
   const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 $('icsBtn').onclick=()=>{const [hh,mm]=st.time.split(':');const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
