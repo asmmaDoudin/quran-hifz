@@ -384,6 +384,12 @@ input[type=number]{width:84px;text-align:center}
   font:.36em/2.1 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;font-size:max(.36em,10px);color:light-dark(#2f2f2f,#d1d1d6)!important;white-space:normal;cursor:pointer}
 .spread.boxed .w.say::after{background:var(--tint)}
 .spread.boxed .ln.sh,.spread.boxed .ln.bsm{margin:.2em 0}
+/* printed Urdu page */
+.wbw.wbwp{max-height:none;position:static;overflow:visible;box-shadow:none;border:0;padding:0;background:none;margin:0 2mm}
+.wbwp .wbw-cap{font:600 14px/1.4 Inter,sans-serif;color:#0b5d4b;display:flex;justify-content:space-between;margin:0 0 3mm}
+.wbwp .nb,.wbwp .il{break-inside:avoid;page-break-inside:avoid}
+.wbwp canvas{display:none}
+@media print{.wbwp .wa-ghost{color:#c9cfd3!important}.wbwp .nb.cur,.wbwp .il-c.cur{background:none!important}}
 /* Urdu word-by-word page */
 .lw.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;direction:rtl;align-items:start}
 .lw.on>*{direction:ltr;min-width:0}
@@ -512,7 +518,7 @@ input[type=number]{width:84px;text-align:center}
     <div class="lw" id="lw">
     <div class="vp" id="vp"><div class="spread" id="spread"><div class="page" id="pgR"></div><div class="page" id="pgL"></div></div></div>
     <aside class="wbw" id="wbw" hidden aria-label="Urdu meaning of each word">
-      <div class="wbw-head"><b>اردو معانی <small id="wbwPg"></small></b><span class="wbw-btns"><button class="tb" id="wbwStyle" title="Switch layout">▦ Boxes</button><button class="tb" id="wbwHide" aria-pressed="false">Hide Urdu</button><button class="tb" id="wbwClear">Clear tracing</button></span></div>
+      <div class="wbw-head"><b>اردو معانی <small id="wbwPg"></small></b><span class="wbw-btns"><button class="tb" id="wbwStyle" title="Switch layout">▦ Boxes</button><button class="tb" id="wbwHide" aria-pressed="false">Hide Urdu</button><button class="tb" id="wbwClear">Clear tracing</button><button class="tb" id="wbwPrint" title="Print this page or save it as a PDF">🖨 Print</button></span></div>
       <p class="wbw-msg" id="wbwMsg"></p>
       <div id="wbwBody" dir="rtl"></div>
       <p class="foot">Tap the Arabic or the Urdu word to hear it. Trace the faint Urdu with your finger or Apple Pencil. Meanings: Quran.com word-by-word (Urdu).</p>
@@ -1338,6 +1344,14 @@ SP.addEventListener('click',e=>{if(!st.gloss||penOn)return;const w=e.target.clos
   const r=w.getBoundingClientRect();if(e.clientY<r.bottom-r.height*(st.gloss==='box'?.4:.22))return;
   e.stopPropagation();e.preventDefault();SP.querySelectorAll('.w.say').forEach(x=>x.classList.remove('say'));w.classList.add('say');
   urSay(w.dataset.gl,null);setTimeout(()=>w.classList.remove('say'),1500)},true);
+$('wbwPrint').onclick=()=>{const src=$('wbwBody');if(!src.children.length)return toast('Open a page with its Urdu meanings first');
+  const pg=wbwPage||curPage,wrap=document.createElement('section');wrap.className='ppage';
+  const box=document.createElement('div');box.className='wbw wbwp'+($('wbw').classList.contains('hideur')?' hideur':'');
+  const cap=document.createElement('div');cap.className='wbw-cap';const a=document.createElement('span'),b=document.createElement('span');
+  a.textContent=`${pageSura(pg)} · Page ${pg}`;b.textContent=st.wbwStyle==='inter'?'Word by word (Urdu)':'Urdu notebook — trace the faint words';cap.append(a,b);
+  const body=src.cloneNode(true);body.querySelectorAll('.cur,.say').forEach(e=>e.classList.remove('cur','say'));
+  box.append(cap,body);wrap.append(box);$('pvPages').replaceChildren(wrap);$('pvPages').style.zoom=1;
+  $('pvTitle').textContent=`Urdu page ${pg}`;$('pvw').hidden=false;$('pvw').scrollTop=0;document.body.style.overflow='hidden'};
 $('wbwStyle').onclick=()=>{st.wbwStyle=st.wbwStyle==='inter'?'note':'inter';save();wbwStyleUI();wbwShow(wbwPage||curPage)};
 setTimeout(wbwStyleUI);
 $('wbwHide').onclick=()=>{const on=!$('wbw').classList.contains('hideur');$('wbw').classList.toggle('hideur',on);$('wbwHide').setAttribute('aria-pressed',on?'true':'false');$('wbwHide').textContent=on?'Show Urdu':'Hide Urdu'};
