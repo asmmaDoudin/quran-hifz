@@ -696,7 +696,7 @@ input[type=number]{width:84px;text-align:center}
       <option value="0.5">0.5×</option><option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option>
     </select></div>
     <div class="lrow"><span>Slow Urdu sound<br><small class="mute">below 1×</small></span><select id="sUrSmooth">
-      <option value="n">Natural voice, longer pauses</option><option value="p">Smooth, deeper voice</option><option value="s">Stretched (can sound wobbly)</option>
+      <option value="w">Natural voice, pause after each word</option><option value="n">Natural voice, longer pauses between phrases</option><option value="p">Smooth, deeper voice</option><option value="s">Stretched (can sound wobbly)</option>
     </select></div>
   </div>
   <p class="foot gfoot">Urdu voice: <b>Shamshad Ali Khan</b> covers every ayah (everyayah.com, needs internet). <b>My ElevenLabs recordings</b> are Fateh Muhammad Jalandhry’s translation, made section by section with your notebook and saved in the app’s <b>urdu</b> folder on GitHub. Both read Jalandhry’s translation, so its text shows in a bubble while the Urdu plays, and when you tap a word. “After each ayah” plays the Urdu in Listen mode once per ayah; “After every repeat” plays it after each recitation of the Arabic.</p>
@@ -1036,8 +1036,9 @@ st.tz={order:'gap-first',factor:1,hide:true,...(st.tz||{})};
 const isTz=()=>!!Q&&Q.mode==='tasmee';
 const estDur=k=>AYL[k]*(RATE[st.rec]||.31);
 function setPlaying(p){$('playBtn').textContent=p?'❚❚ Pause':'▶ Play';$('tzPause').textContent=p?'❚❚ Pause':'▶ Resume'}
-const urSlow=()=>['n','p','s'].includes(st.urSlow)?st.urSlow:'n';
-const rateNow=()=>Q&&Q.phase==='urdu'?((st.urSpd||1)<1&&urSlow()==='n'?1:(st.urSpd||1)):st.spd;
+const urSlow=()=>['w','n','p','s'].includes(st.urSlow)?st.urSlow:'w';
+const natural=()=>urSlow()==='w'||urSlow()==='n';
+const rateNow=()=>Q&&Q.phase==='urdu'?((st.urSpd||1)<1&&natural()?1:(st.urSpd||1)):st.spd;
 /* below 1×, keeping the pitch makes the browser stretch the sound (wobbly); letting the pitch drop plays it smoothly, like a slowed record */
 function pitchRule(a){const smooth=urSlow()==='p'&&a.playbackRate<1&&(a!==aud||(Q&&Q.phase==='urdu'));try{a.preservesPitch=!smooth;a.webkitPreservesPitch=!smooth;a.mozPreservesPitch=!smooth}catch(_){}}
 ['ratechange','play'].forEach(ev=>aud.addEventListener(ev,()=>pitchRule(aud)));
@@ -1047,19 +1048,26 @@ const natMem=new Map();let nat=null,natCtx=null;
 function natGaps(url){if(natMem.has(url))return natMem.get(url);
   const p=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>{const C=window.AudioContext||window.webkitAudioContext;natCtx=natCtx||new C();
       return new Promise((res,rej)=>natCtx.decodeAudioData(b,res,rej))})
-    .then(buf=>{const d=buf.getChannelData(0),sr=buf.sampleRate,win=Math.max(1,Math.round(sr*.02)),rms=[];
+    .then(buf=>{const d=buf.getChannelData(0),sr=buf.sampleRate,W=.01,win=Math.max(1,Math.round(sr*W)),rms=[];
       for(let i=0;i+win<=d.length;i+=win){let t=0;for(let j=i;j<i+win;j++)t+=d[j]*d[j];rms.push(Math.sqrt(t/win))}
-      const srt=[...rms].sort((a,b)=>a-b),loud=srt[Math.floor(srt.length*.95)]||0,th=loud*.1,dur=buf.duration,gaps=[];
-      for(let i=0;i<rms.length;){if(rms[i]<th){let j=i;while(j<rms.length&&rms[j]<th)j++;const a=i*.02,b=j*.02;if(b-a>=.12&&a>.3&&b<dur-.3)gaps.push((a+b)/2);i=j}else i++}
-      return {dur,gaps}}).catch(()=>null);
+      const srt=[...rms].sort((a,b)=>a-b),loud=srt[Math.floor(srt.length*.95)]||0,th=loud*.07,thw=loud*.12,dur=buf.duration,gaps=[],words=[];
+      for(let i=0;i<rms.length;){if(rms[i]<th){let j=i;while(j<rms.length&&rms[j]<th)j++;const a=i*W,b=j*W;if(b-a>=.2&&a>.3&&b<dur-.3)gaps.push({t:(a+b)/2,len:b-a});i=j}else i++}
+      for(let i=0;i<rms.length;){if(rms[i]<thw){let j=i;while(j<rms.length&&rms[j]<thw)j++;const a=i*W,b=j*W;
+          if(b-a>=.06&&a>.25&&b<dur-.25){const t=(a+b)/2,last=words[words.length-1];if(!last||t-last.t>=.25)words.push({t,len:b-a});else if(b-a>last.len)words[words.length-1]={t,len:b-a}}i=j}else i++}
+      return {dur,gaps,words}}).catch(()=>null);
   natMem.set(url,p);return p}
 function natStop(){if(nat&&nat.iv)clearInterval(nat.iv);nat=null}
-function natStart(){natStop();if(!(Q&&Q.phase==='urdu'&&urSlow()==='n'&&(st.urSpd||1)<1))return;
+function natStart(){natStop();if(!(Q&&Q.phase==='urdu'&&natural()&&(st.urSpd||1)<1))return;
   const url=aud.src,tok={url,gaps:[],per:0,hold:false};nat=tok;
   natGaps(url).then(g=>{if(nat!==tok||aud.src!==url)return;
-    if(!g||!g.gaps.length){aud.playbackRate=st.urSpd||1;return}             // could not read the file: slow it the usual way
-    const extra=g.dur*(1/(st.urSpd||1)-1);tok.per=Math.min(3.5,extra/g.gaps.length);
-    tok.gaps=g.gaps.filter(t=>t>aud.currentTime);
+    if(!g){aud.playbackRate=st.urSpd||1;return}             // could not read the file: slow it the usual way
+    // target time = clip ÷ speed. Lengthen real pauses (at most 1 s each); any time still missing comes from a gentle slow-down, never below 0.85×
+    const G=urSlow()==='w'&&g.words.length?g.words:g.gaps,cap=urSlow()==='w'?.8:1;
+    const spd=st.urSpd||1,T=g.dur/spd,n=G.length;let per=n?Math.min(cap,(T-g.dur)/n):0;
+    const r=Math.min(1,Math.max(.85,g.dur/Math.max(g.dur,T-n*per)));
+    if(r<1&&n){per=Math.min(cap,Math.max(0,(T-g.dur/r)/n))}
+    tok.per=per;aud.playbackRate=r;
+    tok.gaps=G.map(x=>x.t).filter(t=>t>aud.currentTime);if(!n||!per)return;
     tok.iv=setInterval(()=>{if(nat!==tok||!Q||Q.phase!=='urdu'||aud.src!==url){if(nat===tok)natStop();else clearInterval(tok.iv);return}
       if(tok.hold||aud.paused||!tok.gaps.length)return;
       if(aud.currentTime>=tok.gaps[0]){tok.gaps.shift();tok.hold=true;aud.pause();
