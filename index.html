@@ -375,6 +375,15 @@ input[type=number]{width:84px;text-align:center}
 .spread.glossed .w[data-gl]::after{content:attr(data-gl);position:absolute;top:78%;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% + 1.4em);
   font:.34em/1.55 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;font-size:max(.34em,10px);color:var(--emx)!important;white-space:normal;text-align:center;cursor:pointer;opacity:.92}
 .spread.glossed .w.say::after{background:var(--tint);border-radius:4px}
+/* Mushaf page drawn as boxes: each word over its Urdu meaning */
+.spread.boxed .txt{line-height:1.75}
+.spread.boxed .ln:not(.sh):not(.bsm){border:1px solid light-dark(#3a3a3a,#8e8e93);margin-top:-1px;align-items:stretch}
+.spread.boxed .ln:not(.sh):not(.bsm)>.w{flex:1 1 auto;display:block;text-align:center;border-left:1px solid light-dark(#3a3a3a,#8e8e93);padding:0 .12em;border-radius:0}
+.spread.boxed .ln:not(.sh):not(.bsm)>.w:last-child{border-left:0}
+.spread.boxed .w::after{content:attr(data-gl);display:block;border-top:1px solid light-dark(#3a3a3a,#8e8e93);margin:0 -.12em;min-height:2.1em;
+  font:.36em/2.1 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;font-size:max(.36em,10px);color:light-dark(#2f2f2f,#d1d1d6)!important;white-space:normal;cursor:pointer}
+.spread.boxed .w.say::after{background:var(--tint)}
+.spread.boxed .ln.sh,.spread.boxed .ln.bsm{margin:.2em 0}
 /* Urdu word-by-word page */
 .lw.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;direction:rtl;align-items:start}
 .lw.on>*{direction:ltr;min-width:0}
@@ -474,7 +483,7 @@ input[type=number]{width:84px;text-align:center}
     <span class="sep"></span>
     <button class="tb" id="penBtn" aria-pressed="false">✎ Draw</button>
     <button class="tb" id="learnBtn" aria-pressed="false" title="Urdu meaning of every word, with tracing">📝 اردو</button>
-    <button class="tb" id="glossBtn" aria-pressed="false" title="Urdu meaning under each word on the Mushaf page">🔤 Under words</button>
+    <button class="tb" id="glossBtn" aria-pressed="false" title="Tap to switch: Urdu under each word → Mushaf page as boxes → off">🔤 Under words</button>
     <span class="sep"></span>
     <div class="seg zoom"><button class="tb zb" id="zOut" aria-label="Zoom out">−</button><button class="tb zb" id="zPct" title="Tap to fit the page">100%</button><button class="tb zb" id="zIn" aria-label="Zoom in">+</button></div>
     <span class="sep"></span>
@@ -1257,13 +1266,14 @@ function glossApply(){if(!st.gloss)return;PAGES.filter(P=>P.pg).forEach(P=>{cons
       const ws=v.words.filter(w=>w.char_type_name==='word'&&(!w.page_number||w.page_number===pg));
       const dom=[...P.lines.querySelectorAll(`.w[data-k="${k}"]`)];if(dom.length!==ws.length)return;
       dom.forEach((e,i)=>{const t=ws[i].translation&&ws[i].translation.text;if(t)e.dataset.gl=t})})}).catch(()=>{})})}
-function glossUI(){SP.classList.toggle('glossed',!!st.gloss);$('glossBtn').setAttribute('aria-pressed',st.gloss?'true':'false');$('glossBtn').classList.toggle('on',!!st.gloss);
+function glossUI(){if(st.gloss===true)st.gloss='under';SP.classList.toggle('glossed',st.gloss==='under');SP.classList.toggle('boxed',st.gloss==='box');$('glossBtn').setAttribute('aria-pressed',st.gloss?'true':'false');$('glossBtn').classList.toggle('on',!!st.gloss);
+  $('glossBtn').textContent=st.gloss==='box'?'▦ Boxed page':'🔤 Under words';
   if(st.gloss)glossApply();else SP.querySelectorAll('.w[data-gl]').forEach(e=>delete e.dataset.gl);if(typeof fit==='function')fit()}
-$('glossBtn').onclick=()=>{st.gloss=!st.gloss;save();glossUI()};
+$('glossBtn').onclick=()=>{st.gloss=!st.gloss?'under':st.gloss==='under'?'box':false;save();glossUI()};
 setTimeout(glossUI);
 /* tap the Urdu under a word to hear it (the word itself still opens as before) */
 SP.addEventListener('click',e=>{if(!st.gloss||penOn)return;const w=e.target.closest&&e.target.closest('.w[data-gl]');if(!w)return;
-  const r=w.getBoundingClientRect();if(e.clientY<r.bottom-r.height*.22)return;
+  const r=w.getBoundingClientRect();if(e.clientY<r.bottom-r.height*(st.gloss==='box'?.4:.22))return;
   e.stopPropagation();e.preventDefault();SP.querySelectorAll('.w.say').forEach(x=>x.classList.remove('say'));w.classList.add('say');
   urSay(w.dataset.gl,null);setTimeout(()=>w.classList.remove('say'),1500)},true);
 $('wbwStyle').onclick=()=>{st.wbwStyle=st.wbwStyle==='inter'?'note':'inter';save();wbwStyleUI();wbwShow(wbwPage||curPage)};
