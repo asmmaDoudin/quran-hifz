@@ -460,6 +460,7 @@ input[type=number]{width:84px;text-align:center}
     <ul>
       <li><b>Tap a word</b> to find it or a phrase across the Quran, see similar verses, recite, or export.</li>
       <li><b>Tap an ayah's number</b> to recite from there.</li>
+      <li>On a keyboard, <b>Space</b> pauses and resumes playback (Arabic, Urdu or a Tasmee' silence). <b>← →</b> turn pages.</li>
       <li><b>✎ Draw</b> gives seven brushes. Pinch to zoom, two fingers to move, two-finger tap to undo, three-finger tap to redo, hold at the end of a stroke to straighten it. Writing is saved per page.</li>
       <li><b>Text: faint</b> lets you trace over the words; <b>hidden</b> tests your memory.</li>
       <li>On a wide screen or a phone turned sideways, two pages open like a printed copy. Swipe to turn pages.</li>
@@ -1282,6 +1283,8 @@ function upPtr(e){if(live&&e.pointerId===live.id)endStroke(e.type==='pointercanc
 VP.addEventListener('pointerup',upPtr);VP.addEventListener('pointercancel',upPtr);
 VP.addEventListener('click',e=>{if(noClick||penOn){e.stopPropagation();e.preventDefault();noClick=false}},true);
 addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;
+  /* Space = play / pause (Arabic, Urdu or a Tasmee' silence) while drawing is off; while drawing, hold Space to drag the page */
+  if(e.code==='Space'&&!penOn&&Q){e.preventDefault();if(!e.repeat){if(e.target.blur)e.target.blur();togglePlay()}return}
   if(e.code==='Space'&&!spaceDown){spaceDown=true;VP.classList.add('grab')}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
   if(penOn&&(e.key==='['||e.key===']')){D.sz[D.b]=Math.min(60,Math.max(1,D.sz[D.b]+(e.key===']'?1:-1)));save();drawUI()}});
