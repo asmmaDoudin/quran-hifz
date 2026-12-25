@@ -892,6 +892,9 @@ let st={start:todayISO(),days:1,time:'06:00',rec:'ar.shaatree',rep:1,spd:1,done:
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={...st,...s}}catch(e){}
 if(!['ar.shaatree','bukhatir','yasersalamah','alqatami','rifai','dibirov'].includes(st.rec))st.rec='ar.shaatree';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+/* ask the browser to keep this app's saved settings, page and writing, instead of clearing them when space is low */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persisted().then(p=>p||navigator.storage.persist())}catch(e){}
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 /* convert 'done' sections between section sizes: a new section is done when all its pages were done */
 function convDone(done,from,to){const pages=new Set();done.forEach(k=>{for(let p=(k-1)*from+1;p<=Math.min(k*from,TOTAL);p++)pages.add(p)});
   const out=[];for(let k=1;k<=Math.ceil(TOTAL/to);k++){let all=true;for(let p=(k-1)*to+1;p<=Math.min(k*to,TOTAL);p++)if(!pages.has(p)){all=false;break}if(all)out.push(k)}return out}
