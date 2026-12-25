@@ -416,15 +416,17 @@ input[type=number]{width:84px;text-align:center}
 .il{border:1.5px solid light-dark(#2b2b2b,#8e8e93);margin-top:-1.5px;background:light-dark(#fffef8,#1c1c1e)}
 .il-ar{font:28px/2 Hafs,serif;color:var(--qink);text-align:center;padding:2px 10px;border-bottom:1.5px solid light-dark(#2b2b2b,#8e8e93)}
 .il-no{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;margin:0 .2em;border:1.5px solid var(--emx);border-radius:50%;font:600 .45em var(--sys);color:var(--emx);vertical-align:middle}
-.il-grid{display:flex;flex-wrap:wrap;direction:rtl}
-.il-c{flex:1 1 auto;min-width:min-content;display:grid;grid-template-rows:auto auto;border-left:1px solid light-dark(#2b2b2b,#636366);border-bottom:1px solid light-dark(#2b2b2b,#636366);margin-bottom:-1px}
+.il-grid{display:flex;flex-wrap:nowrap;direction:rtl}
+.il-c{flex:1 1 auto;min-width:0;display:grid;grid-template-rows:auto auto;border-left:1px solid light-dark(#2b2b2b,#636366);border-bottom:1px solid light-dark(#2b2b2b,#636366);margin-bottom:-1px}
 .il-c:last-child{border-left:0}
 .il-c.cur{background:light-dark(rgba(11,110,87,.10),rgba(80,200,160,.14))}
 .il-w{border:0;background:none;cursor:pointer;font:22px/1.7 Hafs,serif;color:var(--qink);border-bottom:1px solid light-dark(#2b2b2b,#636366);padding:0 6px;white-space:nowrap;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .il-u{border:0;background:none;cursor:pointer;font:15px/2.3 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;color:light-dark(#3a3a3a,#d1d1d6);padding:0 4px;line-height:1.9;white-space:normal;text-align:center;-webkit-tap-highlight-color:transparent}
 .il-u.say{background:var(--tint)}
 .il-tr{margin:0;padding:4px 12px;font:17px/2.3 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;color:var(--emx);text-align:center;border-top:1px solid light-dark(#2b2b2b,#636366);background:light-dark(#f7f3e6,#232325)}
-@media(max-width:520px){.il-ar{font-size:21px}.il-w{font-size:18px}.il-u{font-size:13px}.il-tr{font-size:15px}}
+.il-w{min-width:0;height:50px;display:flex;align-items:center;justify-content:center}
+.il-c{grid-template-rows:50px 1fr}
+@media(max-width:520px){.il-w{height:42px}.il-c{grid-template-rows:42px 1fr}.il-grid{flex-wrap:wrap}.il-c{min-width:min-content}.il-ar{font-size:21px}.il-w{font-size:18px}.il-u{font-size:13px}.il-tr{font-size:15px}}
 .wa-tr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 @media(max-width:520px){#wbwBody{--mg:46px;--lh:50px}.nb-no{padding-right:16px;font-size:11px}.nb-ar{font-size:22px}.nb-ur,.wa-ghost{font-size:17px}}
 /* polish */
@@ -1238,16 +1240,21 @@ function wbwCur(){if(!st.learn)return;const k=Q?cur:-1;document.querySelectorAll
 /* boxed word-by-word layout: Mushaf line, then a box per word (Arabic over Urdu), then the ayah's Urdu translation */
 const toAr=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function interRender(vs,body){const lines=new Map(),el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+  const pg=wbwPage,LN=[...SP.querySelectorAll('.page:not([hidden]) .ln')];
   vs.forEach(v=>{const [s,a]=v.verse_key.split(':').map(Number),k=ayahId(s,a);
-    const n=v.words.filter(w=>w.char_type_name==='word').length,dom=[...SP.querySelectorAll(`.w[data-k="${k}"]`)];let wi=0;
-    v.words.forEach(w=>{const ln=w.line_number||('a'+k);if(!lines.has(ln))lines.set(ln,[]);const end=w.char_type_name!=='word';
-      const ar=end?null:(dom.length===n?dom[wi].textContent:(w.text_uthmani||w.text)).replace(/[\u06DD\u0660-\u0669\u06F0-\u06F9]/g,'').trim();if(!end)wi++;
-      lines.get(ln).push({w,k,s,a,end,ar})})});
+    const ws=v.words.filter(w=>!w.page_number||w.page_number===pg),n=ws.filter(w=>w.char_type_name==='word').length;
+    const dom=[...SP.querySelectorAll(`.w[data-k="${k}"]`)],ok=dom.length===n;let wi=0,lastLn=null;
+    ws.forEach(w=>{const end=w.char_type_name!=='word';
+      // line = the Mushaf line this word sits on in the app, so the boxes follow the page exactly
+      let ln=ok&&!end?'m'+LN.indexOf(dom[wi].closest('.ln')):end&&lastLn!=null?lastLn:(w.line_number||('a'+k));lastLn=ln;
+      if(!lines.has(ln))lines.set(ln,[]);
+      const ar=end?null:(ok?dom[wi].textContent:(w.text_uthmani||w.text)).replace(/[\u06DD\u0660-\u0669\u06F0-\u06F9]/g,'').trim();const wd=ok&&!end?dom[wi].getBoundingClientRect().width:0;if(!end)wi++;
+      lines.get(ln).push({w,k,s,a,end,ar,wd})})});
   lines.forEach(items=>{const box=el('section','il');
     const top=el('div','il-ar');top.lang='ar';top.dir='rtl';
     items.forEach(it=>{if(it.end)top.append(el('span','il-no',toAr(it.a)));else top.append(el('span',null,it.ar+' '))});
     const grid=el('div','il-grid');
-    items.filter(it=>!it.end).forEach(it=>{const c=el('div','il-c');c.dataset.k=it.k;
+    items.filter(it=>!it.end).forEach(it=>{const c=el('div','il-c');c.dataset.k=it.k;if(it.wd&&innerWidth>520)c.style.flex=`${it.wd.toFixed(1)} 1 0`;
       const b=el('button','il-w',it.ar);b.lang='ar';if(it.w.audio_url)b.onclick=()=>{try{speechSynthesis.cancel()}catch(_){};wA.onended=wA.onerror=null;wA.src='https://audio.qurancdn.com/'+it.w.audio_url;wA.play().catch(()=>{})};
       const ut=(it.w.translation&&it.w.translation.text)||'',u=el('button','il-u nb-ur',ut);u.lang='ur';u.onclick=()=>urSay(ut,u);
       c.append(b,u);grid.append(c)});
@@ -1255,7 +1262,7 @@ function interRender(vs,body){const lines=new Map(),el=(t,c,txt)=>{const e=docum
     items.filter(it=>it.end).forEach(it=>{const p=el('p','il-tr','…');p.lang='ur';p.dir='rtl';p.dataset.k=it.k;box.append(p);
       urText(it.k).then(t=>{p.textContent=t?`${t} (${toAr(it.a)})`:''}).catch(()=>{p.textContent=''})});
     body.append(box)});
-  requestAnimationFrame(()=>{wbwCur()})}
+  requestAnimationFrame(()=>{if(innerWidth>520)body.querySelectorAll('.il-w').forEach(lnFit);wbwCur()})}
 function wbwStyleUI(){const i=st.wbwStyle==='inter';$('wbwStyle').textContent=i?'☰ Notebook':'▦ Boxes';$('wbwClear').hidden=i}
 function learnUI(){$('learnBtn').setAttribute('aria-pressed',st.learn?'true':'false');$('learnBtn').classList.toggle('on',!!st.learn);
   $('lw').classList.toggle('on',!!st.learn);$('wbw').hidden=!st.learn;lastTwo=twoUp();renderPage(curPage,true)}
