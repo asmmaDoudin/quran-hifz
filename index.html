@@ -693,7 +693,7 @@ input[type=number]{width:84px;text-align:center}
       <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option>
     </select></div>
     <div class="lrow"><span>Urdu translation speed</span><select id="sUrSpd">
-      <option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option>
+      <option value="0.5">0.5×</option><option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option>
     </select></div>
     <div class="lrow"><span>Slow Urdu sound<br><small class="mute">below 1×</small></span><select id="sUrSmooth">
       <option value="n">Natural voice, longer pauses</option><option value="p">Smooth, deeper voice</option><option value="s">Stretched (can sound wobbly)</option>
@@ -1058,7 +1058,7 @@ function natStart(){natStop();if(!(Q&&Q.phase==='urdu'&&urSlow()==='n'&&(st.urSp
   const url=aud.src,tok={url,gaps:[],per:0,hold:false};nat=tok;
   natGaps(url).then(g=>{if(nat!==tok||aud.src!==url)return;
     if(!g||!g.gaps.length){aud.playbackRate=st.urSpd||1;return}             // could not read the file: slow it the usual way
-    const extra=g.dur*(1/(st.urSpd||1)-1);tok.per=Math.min(2.5,extra/g.gaps.length);
+    const extra=g.dur*(1/(st.urSpd||1)-1);tok.per=Math.min(3.5,extra/g.gaps.length);
     tok.gaps=g.gaps.filter(t=>t>aud.currentTime);
     tok.iv=setInterval(()=>{if(nat!==tok||!Q||Q.phase!=='urdu'||aud.src!==url){if(nat===tok)natStop();else clearInterval(tok.iv);return}
       if(tok.hold||aud.paused||!tok.gaps.length)return;
