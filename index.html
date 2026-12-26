@@ -369,6 +369,19 @@ input[type=number]{width:84px;text-align:center}
 .urdu-b{margin:0;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;font-size:19px;line-height:2.1;color:var(--ink);max-height:42vh;overflow:auto}
 @keyframes bub{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.urbubble{animation:none}}
+/* recite from memory */
+.spread.rc .w{color:transparent!important}.spread.rc .w .am{visibility:hidden}
+.spread.rc .w.rc-ok{color:var(--qink)!important}.spread.rc .w.rc-ok .am,.spread.rc .w.rc-skip .am,.spread.rc .w.rc-bad .am{visibility:visible}
+.spread.rc .w.rc-bad{color:#d0312d!important;background:rgba(208,49,45,.12);border-radius:6px}
+.spread.rc .w.rc-skip{color:#c77800!important;background:rgba(230,150,0,.12);border-radius:6px}
+.spread.rc .w.rc-hint{color:#2f6fd6!important}
+.spread.rc .w.rc-fixed{color:var(--qink)!important;text-decoration:underline wavy #d0312d;text-decoration-thickness:1px;text-underline-offset:.35em}
+.spread.rc .w.rc-next{box-shadow:inset 0 -3px 0 var(--em)}
+.recbar{border-top-color:#d0312d}.recbar.live{border-top-color:var(--em)}
+.recheard{font:20px/1.8 Hafs,serif;color:var(--mute);min-height:1.8em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:4px 0}
+.recbtns select.tb{font-size:13px;min-height:34px;border:0;border-radius:999px;padding:5px 10px;background:var(--card2);color:var(--ink)}
+.recbtns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}.recbtns .tb{min-height:34px;font-size:13px;padding:5px 11px;background:var(--card2)}.recbtns .btn{min-height:34px;padding:5px 16px}
+#recStrict[aria-pressed=true]{background:var(--em);color:#fff}
 /* Urdu meaning under each Mushaf word */
 .spread.glossed .txt{line-height:3.05}
 .spread.glossed .w[data-gl]{position:relative}
@@ -492,6 +505,7 @@ input[type=number]{width:84px;text-align:center}
     <button class="tb" id="penBtn" aria-pressed="false">✎ Draw</button>
     <button class="tb" id="learnBtn" aria-pressed="false" title="Urdu meaning of every word, with tracing">📝 اردو</button>
     <button class="tb" id="glossBtn" aria-pressed="false" title="Tap to switch: Urdu under each word → Mushaf page as boxes → off">🔤 Under words</button>
+    <button class="tb" id="recBtn" aria-pressed="false" title="Recite from memory: the page is hidden and each word appears when you say it">🎙 Recite</button>
     <span class="sep"></span>
     <div class="seg zoom"><button class="tb zb" id="zOut" aria-label="Zoom out">−</button><button class="tb zb" id="zPct" title="Tap to fit the page">100%</button><button class="tb zb" id="zIn" aria-label="Zoom in">+</button></div>
     <span class="sep"></span>
@@ -759,6 +773,12 @@ input[type=number]{width:84px;text-align:center}
 </div>
 <div class="urbubble" id="urBubble" hidden role="status" aria-live="polite"><p class="urdu-b" id="urBubbleT" dir="rtl" lang="ur"></p><small>ترجمہ: فتح محمد جالندھری</small></div>
 <div class="toast" id="toast"></div>
+<div class="tzpill recbar" id="recBar" hidden role="status" aria-live="polite">
+  <div class="tzrow"><b id="recMsg">Listening…</b><span id="recCnt"></span></div>
+  <div class="recheard" id="recHeard" dir="rtl" lang="ar"></div>
+  <div class="recbtns"><select id="recEngine" class="tb" aria-label="Listening engine"><option value="tarteel">Tarteel AI (on device)</option><option value="web">Device speech</option></select><button class="tb" id="recStrict" aria-pressed="false">Strict: off</button><button class="tb" id="recHint">Show next word</button><button class="tb" id="recRestart">Restart page</button><button class="btn light" id="recStop">Stop</button></div>
+  <small class="mute">Tap any word to start from there. Tarteel shows words after each short pause. Tashkeel and pronunciation mistakes may not be caught.</small>
+</div>
 <audio id="aud" preload="auto"></audio>
 
 <script>
@@ -1013,6 +1033,7 @@ function renderPage(pg,force){
   $('rLbl').textContent=two?`Pages ${want[0]}–${want[1]} · Section ${s1}${s2!==s1?'–'+s2:''}`:`Page ${pg} · Section ${s1}`;
   if(st.learn&&typeof wbwShow==='function')wbwShow(pg);
   if(st.gloss&&typeof glossApply==='function')glossApply();
+  if(typeof RC!=='undefined'&&RC&&RC.on)rcBuild();
 }
 const isShown=pg=>shown.includes(pg);
 function fit(){fitFont(PAGES.filter(P=>P.pg).map(P=>P.lines));sizeInk()}
@@ -1337,6 +1358,130 @@ function glossApply(){if(!st.gloss)return;PAGES.filter(P=>P.pg).forEach(P=>{cons
 function glossUI(){if(st.gloss===true)st.gloss='under';SP.classList.toggle('glossed',st.gloss==='under');SP.classList.toggle('boxed',st.gloss==='box');$('glossBtn').setAttribute('aria-pressed',st.gloss?'true':'false');$('glossBtn').classList.toggle('on',!!st.gloss);
   $('glossBtn').textContent=st.gloss==='box'?'▦ Boxed page':'🔤 Under words';
   if(st.gloss)glossApply();else SP.querySelectorAll('.w[data-gl]').forEach(e=>delete e.dataset.gl);if(typeof fit==='function')fit()}
+/* ---------- recite from memory: speech recognition checks each word ---------- */
+let RC=null,rcCtx=null;
+const arNorm=t=>t.replace(/[\u06DD\u0660-\u0669\u06F0-\u06F90-9]/g,'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'')
+  .replace(/[\u0671\u0622\u0623\u0625]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A').replace(/\u0621/g,'').replace(/[^\u0627-\u064A]/g,'');
+const rcSk=t=>t.replace(/[\u0627\u0648\u064A]/g,'');
+function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return m||n;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const rcR=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length);
+function wMatch(a,b){if(!a||!b)return false;if(a===b)return true;const x=rcSk(a),y=rcSk(b);return x.length>=2&&x===y}
+function beep(f,d){try{if(!rcCtx)return;const o=rcCtx.createOscillator(),g=rcCtx.createGain();o.type='triangle';o.frequency.value=f||330;g.gain.value=.18;o.connect(g);g.connect(rcCtx.destination);const t=rcCtx.currentTime;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+(d||.25));o.start(t);o.stop(t+(d||.25))}catch(_){}try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}}
+function rcBuild(){if(!RC)return;SP.classList.add('rc');RC.words=[...SP.querySelectorAll('.page:not([hidden]) .w')].filter(e=>e.offsetParent!==null||true);
+  RC.exp=RC.words.map(e=>arNorm(e.textContent));RC.i=0;RC.started=false;rcPaint()}
+function rcCls(e,c){e.classList.remove('rc-ok','rc-bad','rc-skip','rc-hint','rc-fixed');if(c)e.classList.add(c)}
+function rcPaint(){if(!RC)return;RC.words.forEach((e,j)=>e.classList.toggle('rc-next',j===RC.i));
+  const n=RC.words.length;$('recCnt').textContent=`${Math.min(RC.i,n)}/${n}`+(RC.errs?` · ✗ ${RC.errs}`:'')+(RC.skips?` · skipped ${RC.skips}`:'');
+  if(RC.live||!(RC.engine==='tarteel'&&!ttReady))$('recMsg').textContent=RC.live?(RC.engine==='tarteel'?'Listening (Tarteel)… recite, words appear at each pause':'Listening… recite from memory'):'Starting the microphone…';$('recBar').classList.toggle('live',!!RC.live)}
+function rcOk(j){const e=RC.words[j];rcCls(e,e.classList.contains('rc-bad')||e.classList.contains('rc-hint')?'rc-fixed':'rc-ok')}
+// feed one heard word (and the next, for words the recogniser splits); returns how many heard words were used, 0 = no match yet
+function rcFeed(w,w2,final){const E=RC.exp,i=RC.i,n=E.length;if(i>=n||!w)return 1;
+  if(wMatch(w,E[i])){rcOk(i);RC.i++;RC.started=true;return 1}
+  if(w2&&wMatch(w+w2,E[i])){rcOk(i);RC.i++;RC.started=true;return 2}
+  if(i+1<n&&wMatch(w,E[i]+E[i+1])){rcOk(i);rcOk(i+1);RC.i+=2;RC.started=true;return 1}
+  if(!final)return 0;
+  if(!RC.strict&&RC.started)for(let j=1;j<=3&&i+j<n;j++)if(E[i+j].length>=3&&wMatch(w,E[i+j])){
+    for(let q=i;q<i+j;q++){const e=RC.words[q];if(!e.classList.contains('rc-bad')){rcCls(e,'rc-skip');RC.skips++}}
+    rcOk(i+j);RC.i=i+j+1;beep(520,.12);return 1}
+  if(!RC.started||w.length<2)return 1;            // words before you begin (isti'adha etc.) or stray sounds are ignored
+  const e=RC.words[i];if(!e.classList.contains('rc-bad')){rcCls(e,'rc-bad');RC.errs++;beep(220,.3)}
+  return 1}
+function rcResult(ev){if(!RC||!RC.on)return;let fin='',tmp='';
+  for(let r=0;r<ev.results.length;r++){const t=ev.results[r][0].transcript;if(ev.results[r].isFinal)fin+=' '+t;else tmp+=' '+t}
+  rcWords(fin.split(/\s+/).map(arNorm).filter(Boolean),tmp.split(/\s+/).map(arNorm).filter(Boolean),(fin+tmp).trim())}
+// F = words the engine has finished with, T = words still being heard
+function rcWords(F,T,heard){if(!RC||!RC.on)return;$('recHeard').textContent=heard.split(/\s+/).slice(-8).join(' ');
+  const all=F.concat(T),n=RC.exp.length;RC.lastLen=all.length;if(RC.used>all.length)RC.used=all.length;
+  while(RC.used<F.length&&RC.i<n)RC.used+=rcFeed(all[RC.used],all[RC.used+1],true);
+  while(RC.used<all.length&&RC.i<n){const k=rcFeed(all[RC.used],all[RC.used+1],false);if(!k)break;RC.used+=k}
+  rcPaint();
+  if(RC.i>=RC.exp.length&&RC.exp.length){const last=(shown[shown.length-1]||curPage);
+    toast(`Page${shown.length>1?'s':''} done ✓${RC.errs?` — ${RC.errs} mistake${RC.errs>1?'s':''}`:' — no mistakes'}`);beep(880,.15);
+    if(last<TOTAL&&!(st.lock&&last>=secPages(st.lock)[1]))setTimeout(()=>{if(RC&&RC.on){RC.errs=RC.skips=0;step(1)}},1400);else rcStop()}}
+function rcListen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();
+  r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  r.onstart=()=>{if(RC){RC.live=true;RC.used=0;rcPaint()}};
+  r.onresult=rcResult;
+  r.onerror=e=>{if(!RC)return;if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Allow the microphone for this app, then tap 🎙 Recite again');rcStop()}
+    else if(e.error==='network'){toast('Speech recognition needs the internet here');rcStop()}};
+  r.onend=()=>{if(RC&&RC.on){RC.live=false;rcPaint();setTimeout(()=>{if(RC&&RC.on)try{RC.rec=rcListen()}catch(_){}},250)}};
+  r.start();return r}
+/* ---- Tarteel AI: tarteel-ai/whisper-base-ar-quran, run on this device with transformers.js ---- */
+const TT_MODEL='YunusZJ/whisper-base-ar-quran-ONNX',TT_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+let ttW=null,ttReady=false,ttBusy=false,ttQ=[],ttLoad=null;
+function ttWorker(){if(ttW)return ttW;
+  const src=`import {pipeline,env} from '${TT_LIB}';env.allowLocalModels=false;let asr=null;
+  const opts=d=>({dtype:{encoder_model:'q8',decoder_model_merged:'q4'},device:d,progress_callback:p=>self.postMessage({type:'progress',p})});
+  self.onmessage=async e=>{const m=e.data;
+    if(m.type==='load'){try{asr=await pipeline('automatic-speech-recognition','${TT_MODEL}',opts(m.gpu?'webgpu':'wasm'))}
+      catch(err){if(!m.gpu)return self.postMessage({type:'error',msg:String(err&&err.message||err)});
+        try{asr=await pipeline('automatic-speech-recognition','${TT_MODEL}',opts('wasm'))}catch(e2){return self.postMessage({type:'error',msg:String(e2&&e2.message||e2)})}}
+      self.postMessage({type:'ready'})}
+    if(m.type==='run'){let out;try{out=await asr(m.audio,{language:'arabic',task:'transcribe'})}catch(_){try{out=await asr(m.audio)}catch(err){out={text:''}}}
+      self.postMessage({type:'text',text:(out&&out.text)||''})}};`;
+  ttW=new Worker(window.__TT_WORKER||URL.createObjectURL(new Blob([src],{type:'text/javascript'})),{type:'module'});
+  const files={};
+  ttW.onmessage=e=>{const m=e.data;
+    if(m.type==='progress'&&m.p&&m.p.file&&m.p.total){files[m.p.file]=[m.p.loaded||0,m.p.total];let a=0,b=0;Object.values(files).forEach(([x,y])=>{a+=x;b+=y});
+      if(RC&&!ttReady)$('recMsg').textContent=`Downloading the Tarteel model… ${Math.round(a/b*100)}% of ${Math.round(b/1048576)} MB`}
+    if(m.type==='ready'){ttReady=true;try{localStorage.setItem('quranHifz.tarteel','1')}catch(_){};ttLoad&&ttLoad.res()}
+    if(m.type==='error'){ttLoad&&ttLoad.rej(m.msg);ttW=null}
+    if(m.type==='text'){ttBusy=false;rcTText(m.text);ttNext()}};
+  ttW.onerror=e=>{ttLoad&&ttLoad.rej(e.message||'worker failed');ttW=null};
+  return ttW}
+function ttEnsure(){if(ttReady)return Promise.resolve();
+  if(!ttLoad||ttLoad.failed){ttLoad={};ttLoad.p=new Promise((res,rej)=>{ttLoad.res=res;ttLoad.rej=m=>{ttLoad.failed=1;rej(m)}});
+    ttWorker().postMessage({type:'load',gpu:!!navigator.gpu})}
+  return ttLoad.p}
+function ttNext(){if(ttBusy||!ttQ.length||!ttW)return;ttBusy=true;const a=ttQ.shift();ttW.postMessage({type:'run',audio:a},[a.buffer])}
+function rcTText(t){if(!RC||!RC.on||RC.engine!=='tarteel')return;const w=t.split(/\s+/).map(arNorm).filter(Boolean);
+  RC.tWords.push(...w);RC.tHeard=(RC.tHeard+' '+t).trim();rcWords(RC.tWords,[],RC.tHeard)}
+window.__rcT=rcTText;   // for testing
+// microphone → 16 kHz chunks cut at your pauses
+async function ttMic(){const ms=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+  const C=window.AudioContext||window.webkitAudioContext;let ctx;try{ctx=new C({sampleRate:16000})}catch(_){ctx=new C()}
+  const sr=ctx.sampleRate,src=ctx.createMediaStreamSource(ms),pr=ctx.createScriptProcessor(4096,1,1),fl=Math.round(4096/sr*1000);
+  let chunk=[],len=0,talking=false,quiet=0,floor=1,pre=null;
+  const flush=()=>{if(len<sr*.5){chunk=[];len=0;return}const a=new Float32Array(len);let o=0;chunk.forEach(c=>{a.set(c,o);o+=c.length});chunk=[];len=0;
+    let out=a;if(sr!==16000){const r=sr/16000,n=Math.floor(a.length/r);out=new Float32Array(n);for(let i=0;i<n;i++)out[i]=a[Math.floor(i*r)]}
+    ttQ.push(out);ttNext()};
+  pr.onaudioprocess=e=>{if(!RC||!RC.on)return;const d=new Float32Array(e.inputBuffer.getChannelData(0));let s2=0;for(let i=0;i<d.length;i++)s2+=d[i]*d[i];const rms=Math.sqrt(s2/d.length);
+    floor=Math.min(floor*1.02+1e-5,Math.max(rms,1e-4));const speech=rms>Math.max(.012,floor*3);
+    if(speech){if(!talking&&pre){chunk.push(pre);len+=pre.length}talking=true;quiet=0}
+    if(talking){chunk.push(d);len+=d.length;if(!speech)quiet+=fl;
+      if((quiet>=550&&len>sr*.6)||len>=sr*12){flush();talking=quiet<550}}
+    pre=d};
+  src.connect(pr);pr.connect(ctx.destination);
+  return ()=>{try{pr.disconnect();src.disconnect();ms.getTracks().forEach(t=>t.stop());ctx.close()}catch(_){}}}
+async function rcStartTarteel(){RC.engine='tarteel';RC.tWords=[];RC.tHeard='';
+  if(!ttReady&&!localStorage.getItem('quranHifz.tarteel')&&!confirm('Tarteel AI needs a one-time download of about 165 MB (Wi-Fi recommended). It then works on this device without sending your voice anywhere. Download now?')){
+    $('recEngine').value='web';st.rcEngine='web';save();RC.engine='web';try{RC.rec=rcListen()}catch(_){rcStop()}return}
+  $('recMsg').textContent='Loading the Tarteel model…';
+  try{await ttEnsure()}catch(m){toast('Could not load Tarteel ('+String(m).slice(0,60)+'). Using device speech instead.');if(RC){RC.engine='web';try{RC.rec=rcListen()}catch(_){rcStop()}}return}
+  if(!RC||!RC.on)return;
+  try{RC.micStop=await ttMic()}catch(e){toast('Allow the microphone for this app, then tap 🎙 Recite again');rcStop();return}
+  RC.live=true;rcPaint()}
+function rcStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR&&(st.rcEngine==='web'))return toast('Device speech isn’t available in this browser. Choose Tarteel AI instead.');
+  if(!SR&&!st.rcEngine)st.rcEngine='tarteel';
+  if(Q)stop();if(penOn)$('penBtn').click();
+  try{rcCtx=rcCtx||new (window.AudioContext||window.webkitAudioContext)();rcCtx.resume()}catch(_){}
+  RC={on:true,strict:!!st.rcStrict,errs:0,skips:0,used:0,live:false,engine:st.rcEngine||'tarteel'};rcBuild();
+  $('recBar').hidden=false;$('recBtn').setAttribute('aria-pressed','true');$('recBtn').classList.add('on');rcStrictUI();$('recEngine').value=RC.engine;
+  if(RC.engine==='tarteel'){rcStartTarteel();return}
+  try{RC.rec=rcListen()}catch(e){toast('Could not start the microphone');rcStop()}}
+function rcStop(){if(!RC)return;const r=RC.rec;RC.on=false;try{r&&r.abort()}catch(_){};try{RC.micStop&&RC.micStop()}catch(_){};ttQ.length=0;
+  SP.classList.remove('rc');SP.querySelectorAll('.w').forEach(e=>{rcCls(e);e.classList.remove('rc-next')});RC=null;
+  $('recBar').hidden=true;$('recBtn').setAttribute('aria-pressed','false');$('recBtn').classList.remove('on')}
+function rcStrictUI(){$('recStrict').setAttribute('aria-pressed',st.rcStrict?'true':'false');$('recStrict').textContent=st.rcStrict?'Strict: on':'Strict: off'}
+$('recBtn').onclick=()=>RC?rcStop():rcStart();
+$('recEngine').onchange=e=>{st.rcEngine=e.target.value;save();if(RC){rcStop();rcStart()}};$('recStop').onclick=rcStop;
+$('recStrict').onclick=()=>{st.rcStrict=!st.rcStrict;save();if(RC)RC.strict=st.rcStrict;rcStrictUI();toast(st.rcStrict?'Strict: you move on only after saying the word correctly':'Strict off: skipped words are marked and you carry on')};
+$('recHint').onclick=()=>{if(!RC||RC.i>=RC.words.length)return;const e=RC.words[RC.i];if(!e.classList.contains('rc-bad'))rcCls(e,'rc-hint')};
+$('recRestart').onclick=()=>{if(!RC)return;RC.errs=RC.skips=0;RC.words.forEach(e=>rcCls(e));RC.i=0;RC.started=false;RC.used=RC.lastLen||0;rcPaint()};
+// tap a word to start reciting from there
+SP.addEventListener('click',e=>{if(!RC||penOn)return;const w=e.target.closest&&e.target.closest('.w');if(!w)return;const j=RC.words.indexOf(w);if(j<0)return;
+  e.stopPropagation();e.preventDefault();RC.words.forEach((x,q)=>rcCls(x,q<j?'rc-ok':null));RC.i=j;RC.started=false;RC.errs=RC.skips=0;RC.used=RC.lastLen||0;rcPaint();toast('Start reciting from the underlined word')},true);
 $('glossBtn').onclick=()=>{st.gloss=!st.gloss?'under':st.gloss==='under'?'box':false;save();glossUI()};
 setTimeout(glossUI);
 /* tap the Urdu under a word to hear it (the word itself still opens as before) */
