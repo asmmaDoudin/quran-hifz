@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Quran Hifz Planner</title>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, devotional, uncluttered
    IDEA: the Madinah Mushaf page itself, with a hifz register around it
@@ -397,6 +397,33 @@ input[type=number]{width:84px;text-align:center}
   font:.36em/2.1 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;font-size:max(.36em,10px);color:light-dark(#2f2f2f,#d1d1d6)!important;white-space:normal;cursor:pointer}
 .spread.boxed .w.say::after{background:var(--tint)}
 .spread.boxed .ln.sh,.spread.boxed .ln.bsm{margin:.2em 0}
+/* tracing worksheet (same style as the Arabic madd tracing sheets) */
+.twdlg{border:0;border-radius:16px;padding:18px 18px 14px;width:min(420px,92vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.twdlg::backdrop{background:rgba(0,0,0,.35)}.twdlg h3{margin:0 0 10px;font:600 18px var(--sys)}
+.twdlg label{display:grid;gap:4px;margin:0 0 10px;font:500 14px var(--sys)}.twdlg select{font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.twdlg .twchk{display:flex;align-items:center;gap:8px}.twbtns{display:flex;justify-content:flex-end;gap:8px}
+.ppage.tws{width:186mm;height:272mm;padding:0;background:#fff;position:relative;overflow:hidden;font-family:"Noto Naskh Arabic",Amiri,serif}
+.tws-h{background:#1f4e79;color:#fff;border-radius:3.5mm;height:15mm;display:flex;align-items:center;justify-content:center;font:700 7mm/1 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq",Amiri,serif;direction:rtl;padding-bottom:1mm}
+.tws-i{text-align:center;font:3.1mm/1.6 "Noto Nastaliq Urdu",Amiri,serif;color:#333;margin:1.5mm 0 3mm;direction:rtl}
+.tws-g{display:grid;grid-template-columns:28mm repeat(5,1fr);direction:rtl}
+.tws-r{display:contents}
+.tws-c{height:29mm;position:relative;border-left:.25mm solid #e3e7ec;display:flex;align-items:center;justify-content:center;overflow:visible;
+  background:
+    linear-gradient(#9aa7b4,#9aa7b4) 0 18.6mm/100% .3mm no-repeat,
+    repeating-linear-gradient(90deg,#c9d1d9 0 1.4mm,transparent 1.4mm 2.6mm) 0 5.5mm/100% .25mm no-repeat,
+    repeating-linear-gradient(90deg,#c9d1d9 0 1.4mm,transparent 1.4mm 2.6mm) 0 25mm/100% .25mm no-repeat,
+    repeating-linear-gradient(90deg,#e3e7ec 0 1.4mm,transparent 1.4mm 2.6mm) 0 0/100% .25mm no-repeat}
+.tws-c:last-child{border-left:0}
+.tws-l{flex-direction:column;justify-content:center;background:none;border-left:.25mm solid #e3e7ec;padding:0 1mm}
+.tws-l b{font:7mm/1.5 Hafs,serif;color:#1f4e79;font-weight:400;white-space:nowrap}
+.tws-l .tl-ur{font:4.4mm/1.9 "Noto Nastaliq Urdu",Amiri,serif;color:#1f4e79;text-align:center}
+.tws-l small{font:2.6mm Inter,sans-serif;color:#7a8794;direction:ltr}
+.tws-t{white-space:nowrap;direction:rtl;line-height:1}
+.tws-t.ur{font:8.4mm/2.2 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;transform:translateY(-.2mm)}
+.tws-t.ar{font:12.5mm/1.9 Hafs,serif;transform:translateY(1.6mm)}
+.tws-t.m{color:#111}.tws-t.f{color:#c3ccd6}
+.tws-pn{position:absolute;bottom:1mm;left:0;right:0;text-align:center;font:2.8mm Inter,sans-serif;color:#9aa7b4}
+@media print{.ppage.tws{height:272mm}}
 /* printed Urdu page */
 .wbw.wbwp{max-height:none;position:static;overflow:visible;box-shadow:none;border:0;padding:0;background:none;margin:0 2mm}
 .wbwp .wbw-cap{font:600 14px/1.4 Inter,sans-serif;color:#0b5d4b;display:flex;justify-content:space-between;margin:0 0 3mm}
@@ -532,7 +559,7 @@ input[type=number]{width:84px;text-align:center}
     <div class="lw" id="lw">
     <div class="vp" id="vp"><div class="spread" id="spread"><div class="page" id="pgR"></div><div class="page" id="pgL"></div></div></div>
     <aside class="wbw" id="wbw" hidden aria-label="Urdu meaning of each word">
-      <div class="wbw-head"><b>اردو معانی <small id="wbwPg"></small></b><span class="wbw-btns"><button class="tb" id="wbwStyle" title="Switch layout">▦ Boxes</button><button class="tb" id="wbwHide" aria-pressed="false">Hide Urdu</button><button class="tb" id="wbwClear">Clear tracing</button><button class="tb" id="wbwPrint" title="Print this page or save it as a PDF">🖨 Print</button></span></div>
+      <div class="wbw-head"><b>اردو معانی <small id="wbwPg"></small></b><span class="wbw-btns"><button class="tb" id="wbwStyle" title="Switch layout">▦ Boxes</button><button class="tb" id="wbwHide" aria-pressed="false">Hide Urdu</button><button class="tb" id="wbwClear">Clear tracing</button><button class="tb" id="wbwPrint" title="Print this page or save it as a PDF">🖨 Print</button><button class="tb" id="twBtn" title="Printable tracing worksheet">✍️ Tracing sheet</button></span></div>
       <p class="wbw-msg" id="wbwMsg"></p>
       <div id="wbwBody" dir="rtl"></div>
       <p class="foot">Tap the Arabic or the Urdu word to hear it. Trace the faint Urdu with your finger or Apple Pencil. Meanings: Quran.com word-by-word (Urdu).</p>
@@ -773,6 +800,14 @@ input[type=number]{width:84px;text-align:center}
 </div>
 <div class="urbubble" id="urBubble" hidden role="status" aria-live="polite"><p class="urdu-b" id="urBubbleT" dir="rtl" lang="ur"></p><small>ترجمہ: فتح محمد جالندھری</small></div>
 <div class="toast" id="toast"></div>
+<dialog id="twDlg" class="twdlg">
+  <h3>Tracing worksheet</h3>
+  <label>Trace<select id="twWhat"><option value="ur">The Urdu meaning (Arabic word as the label)</option><option value="ar">The Arabic word (Urdu meaning as the label)</option></select></label>
+  <label>Words<select id="twAyah"></select></label>
+  <label class="twchk"><input type="checkbox" id="twDup" checked> Skip words that repeat</label>
+  <p class="mute" id="twInfo"></p>
+  <div class="twbtns"><button class="btn light" id="twCancel">Cancel</button><button class="btn" id="twGo">Make worksheet</button></div>
+</dialog>
 <div class="tzpill recbar" id="recBar" hidden role="status" aria-live="polite">
   <div class="tzrow"><b id="recMsg">Listening…</b><span id="recCnt"></span></div>
   <div class="recheard" id="recHeard" dir="rtl" lang="ar"></div>
@@ -1497,6 +1532,48 @@ $('wbwPrint').onclick=()=>{const src=$('wbwBody');if(!src.children.length)return
   const body=src.cloneNode(true);body.querySelectorAll('.cur,.say').forEach(e=>e.classList.remove('cur','say'));
   box.append(cap,body);wrap.append(box);$('pvPages').replaceChildren(wrap);$('pvPages').style.zoom=1;
   $('pvTitle').textContent=`Urdu page ${pg}`;$('pvw').hidden=false;$('pvw').scrollTop=0;document.body.style.overflow='hidden'};
+/* ---- tracing worksheet ---- */
+const urDig=n=>String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+function twWords(vs,pg){const out=[];
+  vs.forEach(v=>{const [s,a]=v.verse_key.split(':').map(Number),k=ayahId(s,a);
+    const ws=v.words.filter(w=>w.char_type_name==='word'&&(!w.page_number||w.page_number===pg));
+    const dom=[...SP.querySelectorAll(`.w[data-k="${k}"]`)],ok=dom.length===ws.length;
+    ws.forEach((w,i)=>out.push({k,s,a,ar:(ok?dom[i].textContent:(w.text_uthmani||w.text)).replace(/[\u06DD\u0660-\u0669\u06F0-\u06F9]/g,'').trim(),ur:((w.translation&&w.translation.text)||'').trim()}))});
+  return out}
+$('twBtn').onclick=()=>{const pg=wbwPage||curPage;
+  wbwFetch(pg).then(vs=>{const sel=$('twAyah');sel.replaceChildren();const all=document.createElement('option');all.value='all';all.textContent=`Every word on page ${pg}`;sel.append(all);
+    vs.forEach(v=>{const o=document.createElement('option');o.value=v.verse_key;const [s,a]=v.verse_key.split(':').map(Number);o.textContent=`Only ${SUR[s-1][1]} ${a}`;sel.append(o)});
+    const upd=()=>{const n=twPick(vs,pg).length;$('twInfo').textContent=`${n} word${n===1?'':'s'} → about ${Math.max(1,Math.ceil(n/4))} page${n>4?'s':''} to print`};
+    sel.onchange=upd;$('twDup').onchange=upd;$('twWhat').value=st.twWhat||'ur';upd();
+    $('twGo').onclick=()=>{st.twWhat=$('twWhat').value;save();$('twDlg').close();twMake(twPick(vs,pg),pg,sel.value==='all'?null:(([s,a])=>'سورة '+SUR[s-1][0]+' · آیت '+urDig(a))(sel.value.split(':').map(Number)))};
+    $('twDlg').showModal()}).catch(()=>toast('Couldn’t load the Urdu meanings. Check you are online.'))};
+$('twCancel').onclick=()=>$('twDlg').close();
+function twPick(vs,pg){const v=$('twAyah').value;let L=twWords(vs,pg);if(v!=='all')L=L.filter(w=>`${w.s}:${w.a}`===v);
+  L=L.filter(w=>w.ur&&w.ar);if($('twDup').checked){const seen=new Set();L=L.filter(w=>{const key=arNorm(w.ar)+'|'+w.ur;if(seen.has(key))return false;seen.add(key);return true})}return L}
+async function twMake(L,pg,only){if(!L.length)return toast('No words to trace');
+  const what=$('twWhat').value;try{await document.fonts.load('30px "Noto Nastaliq Urdu"','اردو');await document.fonts.load('30px Hafs','بسم')}catch(_){}
+  // how many boxes a word needs: measure it at the printed size
+  const mm=96/25.4,cellW=(186-28)/5*mm,cv=document.createElement('canvas').getContext('2d');
+  cv.font=what==='ur'?`${8.4*mm}px "Noto Nastaliq Urdu"`:`${12.5*mm}px Hafs`;
+  const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+  const pages=[],per=4,title=what==='ur'?'اردو معانی':'قرآنی الفاظ',sura=pageSura(pg);
+  for(let p=0;p<L.length;p+=per){const sec=el('section','ppage tws');
+    sec.append(el('div','tws-h',`${title} — ${only||sura} · صفحہ ${urDig(pg)}`),el('div','tws-i','سیاہ لفظ: نمونہ • ہلکے الفاظ: قلم سے اوپر لکھیں • خالی خانے: خود لکھیں'));
+    const g=el('div','tws-g');
+    L.slice(p,p+per).forEach(w=>{const txt=what==='ur'?w.ur:w.ar,lab=what==='ur'?w.ar:w.ur;
+      const span=Math.min(5,Math.max(1,Math.ceil((cv.measureText(txt).width+2*mm)/cellW))),units=Math.max(1,Math.floor(5/span));
+      const tcls='tws-t '+(what==='ur'?'ur':'ar');
+      [0,1].forEach(row=>{const l=el('div','tws-c tws-l');
+        if(row===0){l.append(what==='ur'?el('b',null,lab):el('div','tl-ur',lab),el('small',null,`${w.s}:${w.a}`))}
+        g.append(l);
+        const faint=row===0?units:Math.max(1,Math.round(units*.6));
+        for(let u=0;u<units;u++){const c=el('div','tws-c');c.style.gridColumn=`span ${span}`;
+          if(row===0)c.append(el('span',tcls+(u===0?' m':' f'),txt));else if(u<faint)c.append(el('span',tcls+' f',txt));
+          g.append(c)}
+        const left=5-units*span;if(left>0){const c=el('div','tws-c');c.style.gridColumn=`span ${left}`;g.append(c)}})});
+    sec.append(g,el('div','tws-pn',`${pages.length+1} / ${Math.ceil(L.length/per)}`));pages.push(sec)}
+  $('pvPages').replaceChildren(...pages);$('pvPages').style.zoom=Math.min(1,(innerWidth-24)/(186*mm));
+  $('pvTitle').textContent=`Tracing sheet · page ${pg}`;$('pvw').hidden=false;$('pvw').scrollTop=0;document.body.style.overflow='hidden'}
 $('wbwStyle').onclick=()=>{st.wbwStyle=st.wbwStyle==='inter'?'note':'inter';save();wbwStyleUI();wbwShow(wbwPage||curPage)};
 setTimeout(wbwStyleUI);
 $('wbwHide').onclick=()=>{const on=!$('wbw').classList.contains('hideur');$('wbw').classList.toggle('hideur',on);$('wbwHide').setAttribute('aria-pressed',on?'true':'false');$('wbwHide').textContent=on?'Show Urdu':'Hide Urdu'};
