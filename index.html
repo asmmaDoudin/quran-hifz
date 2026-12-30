@@ -821,8 +821,8 @@ body.rec-on .view{padding-bottom:180px}
 <div class="tzpill recbar" id="recBar" hidden role="status" aria-live="polite">
   <div class="tzrow"><b id="recMsg">Listening…</b><span id="recCnt"></span></div>
   <div class="recheard" id="recHeard" dir="rtl" lang="ar"></div>
-  <div class="recask" id="recAsk" hidden><span>Tarteel AI downloads once (about 165 MB, Wi-Fi recommended), then works on this device.</span><span class="recbtns"><button class="btn" id="recDl">Download</button><button class="tb" id="recUseWeb">Use device speech</button></span></div>
-  <div class="recbtns"><select id="recEngine" class="tb" aria-label="Listening engine"><option value="tarteel">Tarteel AI (on device)</option><option value="web">Device speech</option></select><button class="tb" id="recStrict" aria-pressed="false">Strict: off</button><button class="tb" id="recHint">Show next word</button><button class="tb" id="recRestart">Restart page</button><button class="btn light" id="recStop">Stop</button></div>
+  <div class="recask" id="recAsk" hidden><span id="recAskTxt"></span><span class="recbtns"><button class="btn" id="recDl">Download</button><button class="tb" id="recUseWeb">Use device speech</button></span></div>
+  <div class="recbtns"><select id="recEngine" class="tb" aria-label="Listening engine"><option value="tarteel">Tarteel AI · small (40 MB)</option><option value="tarteel-base">Tarteel AI · larger (165 MB)</option><option value="web">Device speech</option></select><button class="tb" id="recStrict" aria-pressed="false">Strict: off</button><button class="tb" id="recHint">Show next word</button><button class="tb" id="recRestart">Restart page</button><button class="btn light" id="recStop">Stop</button></div>
   <small class="mute recnote">Tap any word to start from there. Tarteel shows words after each short pause. Tashkeel and pronunciation mistakes may not be caught.</small>
 </div>
 <audio id="aud" preload="auto"></audio>
@@ -938,7 +938,7 @@ const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const fmt=s=>parse(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 const todayISO=()=>iso(new Date());
-function toast(t){const e=$('toast');e.onclick=null;e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+function toast(t,ms){const e=$('toast');e.onclick=null;e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms||3200)}
 
 /* ---------- indexes ---------- */
 const NW=WORDS.length;
@@ -1418,7 +1418,7 @@ function rcBuild(){if(!RC)return;SP.classList.add('rcm');RC.words=[...SP.querySe
 function rcCls(e,c){e.classList.remove('rc-ok','rc-bad','rc-skip','rc-hint','rc-fixed');if(c)e.classList.add(c)}
 function rcPaint(){if(!RC)return;RC.words.forEach((e,j)=>e.classList.toggle('rc-next',j===RC.i));
   const n=RC.words.length;$('recCnt').textContent=`${Math.min(RC.i,n)}/${n}`+(RC.errs?` · ✗ ${RC.errs}`:'')+(RC.skips?` · skipped ${RC.skips}`:'');
-  if(RC.live||!(RC.engine==='tarteel'&&!ttReady))$('recMsg').textContent=RC.live?(RC.engine==='tarteel'?'Listening (Tarteel)… recite, words appear at each pause':'Listening… recite from memory'):'Starting the microphone…';$('recBar').classList.toggle('live',!!RC.live)}
+  if(RC.live||!(isTT(RC.engine)&&!ttReady))$('recMsg').textContent=RC.live?(isTT(RC.engine)?'Listening (Tarteel)… recite, words appear at each pause':'Listening… recite from memory'):'Starting the microphone…';$('recBar').classList.toggle('live',!!RC.live)}
 function rcOk(j){const e=RC.words[j];rcCls(e,e.classList.contains('rc-bad')||e.classList.contains('rc-hint')?'rc-fixed':'rc-ok')}
 // feed one heard word (and the next, for words the recogniser splits); returns how many heard words were used, 0 = no match yet
 function rcFeed(w,w2,final){const E=RC.exp,i=RC.i,n=E.length;if(i>=n||!w)return 1;
@@ -1453,15 +1453,20 @@ function rcListen(){const SR=window.SpeechRecognition||window.webkitSpeechRecogn
   r.onend=()=>{if(RC&&RC.on){RC.live=false;rcPaint();setTimeout(()=>{if(RC&&RC.on)try{RC.rec=rcListen()}catch(_){}},250)}};
   r.start();return r}
 /* ---- Tarteel AI: tarteel-ai/whisper-base-ar-quran, run on this device with transformers.js ---- */
-const TT_MODEL='YunusZJ/whisper-base-ar-quran-ONNX',TT_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
-let ttW=null,ttReady=false,ttBusy=false,ttQ=[],ttLoad=null;
+// two sizes of Tarteel's model: the small one fits comfortably in a phone's memory
+const TTM={'tarteel':{id:'Sharjeelbaig/whisper-tiny-ar-quran-onnx',dtype:{encoder_model:'q8',decoder_model_merged:'q8'},mb:40,gpu:false},
+  'tarteel-base':{id:'YunusZJ/whisper-base-ar-quran-ONNX',dtype:{encoder_model:'q8',decoder_model_merged:'q4'},mb:165,gpu:true}};
+const TT_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+const isTT=e=>e in TTM;
+let ttW=null,ttReady=false,ttBusy=false,ttQ=[],ttLoad=null,ttModel=null;
 function ttWorker(){if(ttW)return ttW;
   const src=`import {pipeline,env} from '${TT_LIB}';env.allowLocalModels=false;let asr=null;
-  const opts=d=>({dtype:{encoder_model:'q8',decoder_model_merged:'q4'},device:d,progress_callback:p=>self.postMessage({type:'progress',p})});
+  const opts=(m,d)=>({dtype:m.dtype,device:d,progress_callback:p=>self.postMessage({type:'progress',p})});
+  const msg=e=>String(e&&(e.message||e)||'unknown error');
   self.onmessage=async e=>{const m=e.data;
-    if(m.type==='load'){try{asr=await pipeline('automatic-speech-recognition','${TT_MODEL}',opts(m.gpu?'webgpu':'wasm'))}
-      catch(err){if(!m.gpu)return self.postMessage({type:'error',msg:String(err&&err.message||err)});
-        try{asr=await pipeline('automatic-speech-recognition','${TT_MODEL}',opts('wasm'))}catch(e2){return self.postMessage({type:'error',msg:String(e2&&e2.message||e2)})}}
+    if(m.type==='load'){try{asr=await pipeline('automatic-speech-recognition',m.id,opts(m,m.gpu?'webgpu':'wasm'))}
+      catch(err){if(!m.gpu)return self.postMessage({type:'error',msg:msg(err)});
+        try{asr=await pipeline('automatic-speech-recognition',m.id,opts(m,'wasm'))}catch(e2){return self.postMessage({type:'error',msg:msg(e2)})}}
       self.postMessage({type:'ready'})}
     if(m.type==='run'){let out;try{out=await asr(m.audio,{language:'arabic',task:'transcribe'})}catch(_){try{out=await asr(m.audio)}catch(err){out={text:''}}}
       self.postMessage({type:'text',text:(out&&out.text)||''})}};`;
@@ -1469,18 +1474,20 @@ function ttWorker(){if(ttW)return ttW;
   const files={};
   ttW.onmessage=e=>{const m=e.data;
     if(m.type==='progress'&&m.p&&m.p.file&&m.p.total){files[m.p.file]=[m.p.loaded||0,m.p.total];let a=0,b=0;Object.values(files).forEach(([x,y])=>{a+=x;b+=y});
-      if(RC&&!ttReady)$('recMsg').textContent=`Downloading the Tarteel model… ${Math.round(a/b*100)}% of ${Math.round(b/1048576)} MB`}
-    if(m.type==='ready'){ttReady=true;try{localStorage.setItem('quranHifz.tarteel','1')}catch(_){};ttLoad&&ttLoad.res()}
+      if(RC&&!ttReady)$('recMsg').textContent=`Downloading Tarteel AI… ${Math.round(a/b*100)}% of ${Math.round(b/1048576)} MB`}
+    if(m.type==='ready'){ttReady=true;try{localStorage.setItem('quranHifz.tt.'+ttModel,'1')}catch(_){};ttLoad&&ttLoad.res()}
     if(m.type==='error'){ttLoad&&ttLoad.rej(m.msg);ttW=null}
     if(m.type==='text'){ttBusy=false;rcTText(m.text);ttNext()}};
   ttW.onerror=e=>{ttLoad&&ttLoad.rej(e.message||'worker failed');ttW=null};
   return ttW}
-function ttEnsure(){if(ttReady)return Promise.resolve();
-  if(!ttLoad||ttLoad.failed){ttLoad={};ttLoad.p=new Promise((res,rej)=>{ttLoad.res=res;ttLoad.rej=m=>{ttLoad.failed=1;rej(m)}});
-    ttWorker().postMessage({type:'load',gpu:!!navigator.gpu})}
+function ttEnsure(eng){
+  if(ttModel!==eng){if(ttW)try{ttW.terminate()}catch(_){};ttW=null;ttReady=false;ttLoad=null;ttBusy=false;ttModel=eng}  // switching size: start a fresh worker
+  if(ttReady)return Promise.resolve();
+  if(!ttLoad||ttLoad.failed){const M=TTM[eng];ttLoad={};ttLoad.p=new Promise((res,rej)=>{ttLoad.res=res;ttLoad.rej=m=>{ttLoad.failed=1;rej(m)}});
+    ttWorker().postMessage({type:'load',id:M.id,dtype:M.dtype,gpu:M.gpu&&!!navigator.gpu})}
   return ttLoad.p}
 function ttNext(){if(ttBusy||!ttQ.length||!ttW)return;ttBusy=true;const a=ttQ.shift();ttW.postMessage({type:'run',audio:a},[a.buffer])}
-function rcTText(t){if(!RC||!RC.on||RC.engine!=='tarteel')return;const w=t.split(/\s+/).map(arNorm).filter(Boolean);
+function rcTText(t){if(!RC||!RC.on||!isTT(RC.engine))return;const w=t.split(/\s+/).map(arNorm).filter(Boolean);
   RC.tWords.push(...w);RC.tHeard=(RC.tHeard+' '+t).trim();rcWords(RC.tWords,[],RC.tHeard)}
 window.__rcT=rcTText;   // for testing
 // microphone → 16 kHz chunks cut at your pauses
@@ -1499,14 +1506,14 @@ async function ttMic(){const ms=await navigator.mediaDevices.getUserMedia({audio
     pre=d};
   src.connect(pr);pr.connect(ctx.destination);
   return ()=>{try{pr.disconnect();src.disconnect();ms.getTracks().forEach(t=>t.stop());ctx.close()}catch(_){}}}
-async function rcStartTarteel(){RC.engine='tarteel';RC.tWords=[];RC.tHeard='';
-  if(!ttReady&&!localStorage.getItem('quranHifz.tarteel')){       // ask inside the bar (a browser pop-up can resize the page on phones)
-    $('recMsg').textContent='Download Tarteel AI?';$('recAsk').hidden=false;
+async function rcStartTarteel(){const eng=RC.engine,M=TTM[eng];RC.tWords=[];RC.tHeard='';
+  if(!(ttReady&&ttModel===eng)&&!localStorage.getItem('quranHifz.tt.'+eng)){       // ask inside the bar (a browser pop-up can resize the page on phones)
+    $('recMsg').textContent='Download Tarteel AI?';$('recAskTxt').textContent=`Tarteel AI downloads once (about ${M.mb} MB${M.mb>60?', Wi-Fi recommended':''}), then works on this device.`;$('recAsk').hidden=false;
     const ok=await new Promise(res=>{$('recDl').onclick=()=>res(true);$('recUseWeb').onclick=()=>res(false)});
     $('recAsk').hidden=true;if(!RC||!RC.on)return;
     if(!ok){$('recEngine').value='web';st.rcEngine='web';save();RC.engine='web';try{RC.rec=rcListen()}catch(_){rcStop()}return}}
-  $('recMsg').textContent='Loading the Tarteel model…';
-  try{await ttEnsure()}catch(m){toast('Could not load Tarteel ('+String(m).slice(0,60)+'). Using device speech instead.');if(RC){RC.engine='web';try{RC.rec=rcListen()}catch(_){rcStop()}}return}
+  $('recMsg').textContent='Loading Tarteel AI…';
+  try{await ttEnsure(eng)}catch(m){toast(`Tarteel AI couldn’t load: ${String(m).slice(0,220)}. Using device speech instead${eng==='tarteel-base'?' — try “Tarteel AI · small”':''}.`,9000);if(RC){RC.engine='web';try{RC.rec=rcListen()}catch(_){rcStop()}}return}
   if(!RC||!RC.on)return;
   try{RC.micStop=await ttMic()}catch(e){toast('Allow the microphone for this app, then tap 🎙 Recite again');rcStop();return}
   RC.live=true;rcPaint()}
@@ -1515,9 +1522,9 @@ function rcStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecogni
   if(!SR&&!st.rcEngine)st.rcEngine='tarteel';
   if(Q)stop();if(penOn)$('penBtn').click();
   try{rcCtx=rcCtx||new (window.AudioContext||window.webkitAudioContext)();rcCtx.resume()}catch(_){}
-  RC={on:true,strict:!!st.rcStrict,errs:0,skips:0,used:0,live:false,engine:st.rcEngine||'tarteel'};rcBuild();
+  RC={on:true,strict:!!st.rcStrict,errs:0,skips:0,used:0,live:false,engine:(st.rcEngine in TTM||st.rcEngine==='web')?st.rcEngine:'tarteel'};rcBuild();
   $('recBar').hidden=false;document.body.classList.add('rec-on');$('recBtn').setAttribute('aria-pressed','true');$('recBtn').classList.add('on');rcStrictUI();$('recEngine').value=RC.engine;
-  if(RC.engine==='tarteel'){rcStartTarteel();return}
+  if(isTT(RC.engine)){rcStartTarteel();return}
   try{RC.rec=rcListen()}catch(e){toast('Could not start the microphone');rcStop()}}
 function rcStop(){if(!RC)return;const r=RC.rec;RC.on=false;try{r&&r.abort()}catch(_){};try{RC.micStop&&RC.micStop()}catch(_){};ttQ.length=0;
   SP.classList.remove('rcm');SP.querySelectorAll('.w').forEach(e=>{rcCls(e);e.classList.remove('rc-next')});RC=null;
