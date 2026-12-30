@@ -1426,9 +1426,10 @@ function rcFeed(w,w2,final){const E=RC.exp,i=RC.i,n=E.length;if(i>=n||!w)return 
   if(w2&&wMatch(w+w2,E[i])){rcOk(i);RC.i++;RC.started=true;return 2}
   if(i+1<n&&wMatch(w,E[i]+E[i+1])){rcOk(i);rcOk(i+1);RC.i+=2;RC.started=true;return 1}
   if(!final)return 0;
-  if(!RC.strict&&RC.started)for(let j=1;j<=3&&i+j<n;j++)if(E[i+j].length>=3&&wMatch(w,E[i+j])){
+  // a word or two missed (or the first word cut off): carry on from the next one heard
+  if(!RC.strict||!RC.started)for(let j=1;j<=3&&i+j<n;j++)if(E[i+j].length>=3&&wMatch(w,E[i+j])){
     for(let q=i;q<i+j;q++){const e=RC.words[q];if(!e.classList.contains('rc-bad')){rcCls(e,'rc-skip');RC.skips++}}
-    rcOk(i+j);RC.i=i+j+1;beep(520,.12);return 1}
+    rcOk(i+j);RC.i=i+j+1;if(RC.started)beep(520,.12);RC.started=true;return 1}
   if(!RC.started||w.length<2)return 1;            // words before you begin (isti'adha etc.) or stray sounds are ignored
   const e=RC.words[i];if(!e.classList.contains('rc-bad')){rcCls(e,'rc-bad');RC.errs++;beep(220,.3)}
   return 1}
@@ -1477,15 +1478,22 @@ function ttWorker(){if(ttW)return ttW;
     if(m.type==='progress'&&m.p&&m.p.file&&m.p.total){files[m.p.file]=[m.p.loaded||0,m.p.total];let a=0,b=0;Object.values(files).forEach(([x,y])=>{a+=x;b+=y});
       if(RC&&!ttReady)$('recMsg').textContent=`Downloading Tarteel AI… ${Math.round(a/b*100)}% of ${Math.round(b/1048576)} MB`}
     if(m.type==='ready'){ttReady=true;try{localStorage.setItem('quranHifz.tt.'+ttModel,'1')}catch(_){};ttLoad&&ttLoad.res()}
-    if(m.type==='error'){ttLoad&&ttLoad.rej(m.msg);ttW=null}
+    if(m.type==='error'){ttLoad&&ttLoad.rej&&ttLoad.rej(m.msg)}
     if(m.type==='text'){ttBusy=false;rcTText(m.text);ttNext()}};
-  ttW.onerror=e=>{ttLoad&&ttLoad.rej(e.message||'worker failed');ttW=null};
+  ttW.onerror=e=>{ttLoad&&ttLoad.rej&&ttLoad.rej(e.message||'worker failed');ttW=null};
   return ttW}
 function ttEnsure(eng){
   if(ttModel!==eng){if(ttW)try{ttW.terminate()}catch(_){};ttW=null;ttReady=false;ttLoad=null;ttBusy=false;ttModel=eng}  // switching size: start a fresh worker
   if(ttReady)return Promise.resolve();
-  if(!ttLoad||ttLoad.failed){const M=TTM[eng];ttLoad={};ttLoad.p=new Promise((res,rej)=>{ttLoad.res=res;ttLoad.rej=m=>{ttLoad.failed=1;rej(m)}});
-    ttWorker().postMessage({type:'load',id:M.id,dtype:M.dtype,gpu:M.gpu&&!!navigator.gpu})}
+  if(!ttLoad||ttLoad.failed){const M=TTM[eng],L={};ttLoad=L;
+    L.p=(async()=>{
+      // use the graphics chip only if the browser can really give us one
+      let gpu=false;if(M.gpu&&navigator.gpu)try{gpu=!!(await navigator.gpu.requestAdapter())}catch(_){}
+      const once=g=>new Promise((res,rej)=>{L.res=res;L.rej=rej;ttWorker().postMessage({type:'load',id:M.id,dtype:M.dtype,gpu:g})});
+      try{await once(gpu)}
+      catch(m){if(!gpu)throw m;                       // graphics chip failed: a fresh worker on the ordinary (wasm) way
+        try{ttW&&ttW.terminate()}catch(_){};ttW=null;await once(false)}
+    })();L.p.catch(()=>{L.failed=1})}
   return ttLoad.p}
 function ttNext(){if(ttBusy||!ttQ.length||!ttW)return;ttBusy=true;const a=ttQ.shift();ttW.postMessage({type:'run',audio:a},[a.buffer])}
 function rcTText(t){if(!RC||!RC.on||!isTT(RC.engine))return;const w=t.split(/\s+/).map(arNorm).filter(Boolean);
@@ -1495,7 +1503,7 @@ window.__rcT=rcTText;   // for testing
 async function ttMic(){const ms=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
   const C=window.AudioContext||window.webkitAudioContext;let ctx;try{ctx=new C({sampleRate:16000})}catch(_){ctx=new C()}
   const sr=ctx.sampleRate,src=ctx.createMediaStreamSource(ms),pr=ctx.createScriptProcessor(4096,1,1),fl=Math.round(4096/sr*1000);
-  let chunk=[],len=0,talking=false,quiet=0,floor=1,pre=null;
+  let chunk=[],len=0,talking=false,quiet=0,floor=.004,pre=null;   // start with a low quiet level, so speech at once is caught
   const flush=()=>{if(len<sr*.5){chunk=[];len=0;return}const a=new Float32Array(len);let o=0;chunk.forEach(c=>{a.set(c,o);o+=c.length});chunk=[];len=0;
     let out=a;if(sr!==16000){const r=sr/16000,n=Math.floor(a.length/r);out=new Float32Array(n);for(let i=0;i<n;i++)out[i]=a[Math.floor(i*r)]}
     ttQ.push(out);ttNext()};
