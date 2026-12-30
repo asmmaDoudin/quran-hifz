@@ -98,7 +98,7 @@ canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 .mrow.base{border:0;background:var(--em2);border-radius:10px;padding:10px 12px}
 .mrow.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 20px}.mrow.pair .pmeta{grid-column:1/-1}
 @media(max-width:700px){.mrow.pair{grid-template-columns:1fr}}
-.av{font-family:Amiri,serif;font-size:clamp(20px,2.6vw,24px);line-height:2;text-align:right;margin-top:4px}
+.av{font-family:Hafs,Amiri,serif;font-size:clamp(22px,2.8vw,26px);line-height:2.1;text-align:right;margin-top:4px}
 .av mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;border-radius:4px;padding:0 2px}
 .av mark.del{background:color-mix(in srgb,#c62828 18%,transparent);box-shadow:inset 0 -2px 0 #c62828}
 .av mark.ins{background:color-mix(in srgb,#2e7d32 18%,transparent);box-shadow:inset 0 -2px 0 #2e7d32}
@@ -109,7 +109,7 @@ canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 .rbtn small{font-weight:400;color:var(--mute)}.pbtn{border-inline-start:1px solid var(--line);color:var(--em);padding:4px 10px}
 .rbtn:hover,.pbtn:hover{background:var(--em2)}
 .chips{display:flex;flex-wrap:wrap;align-items:center;gap:2px}.cnt{color:var(--gold);margin-inline-end:8px}
-.ph{font-family:Amiri,serif;font-size:22px;text-align:right}.pct{color:var(--mute)}
+.ph{font-family:Hafs,Amiri,serif;font-size:24px;text-align:right}.pct{color:var(--mute)}
 .sm2{min-height:36px;padding:4px 10px;font-size:13px}.mmore{margin-top:10px}.mmore[hidden]{display:none}
 .mset{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 16px}.mset summary{cursor:pointer;font-weight:600;min-height:28px}
 .mpanel[hidden]{display:none}
@@ -129,16 +129,16 @@ canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 .ws{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:15;width:min(780px,100%);max-height:min(78vh,760px);overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.22);padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
 .ws[hidden]{display:none}
 .wshead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:-14px;background:var(--bg);padding-top:4px;z-index:1}
-.wsw{font-family:Amiri,serif;font-size:30px;line-height:1.5;color:var(--em)}
+.wsw{font-family:Hafs,Amiri,serif;font-size:32px;line-height:1.7;color:var(--em)}
 :root:not([data-theme=light]) .wsw{color:light-dark(var(--em),#d9c48d)}
 .wshead small{color:var(--mute)}.wshint{margin:6px 0;font-size:13px;color:var(--mute)}
 .wschips{display:flex;flex-wrap:wrap;gap:6px}
-.wc{font:20px/1.4 Amiri,serif;padding:4px 10px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.wc{font:22px/1.5 Hafs,Amiri,serif;padding:4px 10px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .wc.on{background:var(--em);color:#fff;border-color:var(--em)}
 .wc.more{font:14px Inter,sans-serif;color:var(--mute);border-style:dashed}
 .wsopts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:14px;color:var(--mute)}
 .wsopts .chk{display:flex;gap:8px;align-items:center}.wsopts input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--em)}
-.av .vw{cursor:pointer;border-radius:4px}.av span.vw:hover{background:var(--em2)}
+.av .vw{cursor:pointer;border-radius:4px}.avn{font-family:Hafs,serif;color:var(--em)}.av span.vw:hover{background:var(--em2)}
 @media print{.ws{display:none!important}}
 .pvw{position:fixed;inset:0;z-index:20;background:light-dark(#e9ece9,#0a100f);overflow:auto;-webkit-overflow-scrolling:touch}
 .pvw[hidden]{display:none}
@@ -1957,8 +1957,22 @@ const mcfg=()=>({minTok:Math.max(1,+$('cMinTok').value|0),pn:Math.max(2,+$('cPhr
 function cached(name,fn){const c=mcfg(),key=name+JSON.stringify(c);if(!(key in mcache))mcache[key]=fn(c);return mcache[key]}
 const refTxt=k=>`${AYS[k]}:${AYN[k]}`;
 const refChip=k=>`<span class="rc"><button class="rbtn" data-go="${k}" title="Open in the Mushaf">${refTxt(k)} <small>${esc(SUR[AYS[k]-1][1])}</small></button><button class="pbtn" data-say="${k}" aria-label="Recite ${refTxt(k)}">▶</button></span>`;
-function verseHTML(k,marks,cls){const v=corpus()[k];
-  return `<div class="av" dir="rtl" lang="ar">${v.ow.map((w,i)=>marks&&marks.has(i)?`<mark class="vw ${cls||''}" data-sw="${k},${i}">${esc(w)}</mark>`:`<span class="vw" data-sw="${k},${i}">${esc(w)}</span>`).join(' ')}</div>`}
+/* Uthmani words of an ayah (as printed in the Madinah Mushaf), each linked to its word in the plain search text */
+const UMAP={};
+function uthMap(k){if(UMAP[k])return UMAP[k];const sv=corpus()[k],a0=AS[k],a1=ayahEnd(k),un=[];for(let q=a0;q<=a1;q++)un.push(uNorm(WORDS[q]));
+  const si=un.map(()=>0);
+  for(const [t,i1,i2,j1,j2] of new SeqMatcher(sv.nw,un).opcodes())
+    for(let j=j1;j<j2;j++)si[j]=t==='insert'?Math.min(i1,sv.ow.length-1):i1+Math.floor((j-j1)*(i2-i1)/(j2-j1));
+  return UMAP[k]=un.map((_,j)=>({u:WORDS[a0+j],si:si[j]}))}
+const ayahMark=k=>'\u06DD'+String(AYN[k]).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const UTH_LINE=k=>uthMap(k).map(x=>x.u).join(' ');
+// a shared phrase, written as it appears (Uthmani) in the first ayah that has it
+function uthPhrase(p){const k=p.ks[0],T=corpus()[k].toks,q=p.phrase.split(' '),n=q.length;
+  for(let i=0;i+n<=T.length;i++)if(q.every((w,j)=>T[i+j]===w)){const pos=tokPos(k),a=pos[i],b=pos[i+n-1];
+    const u=uthMap(k).filter(x=>x.si>=a&&x.si<=b).map(x=>x.u).join(' ');if(u)return u}
+  return p.phrase}
+function verseHTML(k,marks,cls){
+  return `<div class="av" dir="rtl" lang="ar">${uthMap(k).map(({u,si})=>marks&&marks.has(si)?`<mark class="vw ${cls||''}" data-sw="${k},${si}">${esc(u)}</mark>`:`<span class="vw" data-sw="${k},${si}">${esc(u)}</span>`).join(' ')} <span class="avn">${ayahMark(k)}</span></div>`}
 /* map token opcodes back to word positions (tokens are the non-empty normalized words) */
 function tokPos(k){const v=corpus()[k],p=[];v.nw.forEach((w,i)=>{if(w)p.push(i)});return p}
 function diffMarks(k1,k2){const a=corpus()[k1].toks,b=corpus()[k2].toks,pa=tokPos(k1),pb=tokPos(k2),A=new Set(),B=new Set();
@@ -2019,7 +2033,7 @@ function drawExact(){const el=$('mres-exact');busy(el,()=>{const r=cached('ex',c
 /* shared phrases */
 function drawPhrases(){const el=$('mres-phrases');busy(el,()=>{let r=cached('ph',c=>sharedPhrases(corpus(),c.pn));
   const q=mNormalize($('pFil').value),s=+$('pSura').value;if(q)r=r.filter(p=>p.phrase.includes(q));if(s)r=r.filter(p=>p.ks.some(k=>AYS[k]===s));
-  pager(el,r,p=>`<div class="mrow"><div class="ph" dir="rtl" lang="ar">${esc(p.phrase)} <b class="cnt">×${p.ks.length}</b></div><div class="chips">${p.ks.slice(0,24).map(refChip).join('')}${p.ks.length>24?`<button class="btn g2 sm2" data-all="${esc(p.ks.join(','))}">+${p.ks.length-24} more</button>`:''}</div></div>`,60,
+  pager(el,r,p=>`<div class="mrow"><div class="ph" dir="rtl" lang="ar">${esc(uthPhrase(p))} <b class="cnt">×${p.ks.length}</b></div><div class="chips">${p.ks.slice(0,24).map(refChip).join('')}${p.ks.length>24?`<button class="btn g2 sm2" data-all="${esc(p.ks.join(','))}">+${p.ks.length-24} more</button>`:''}</div></div>`,60,
     `<b>${r.length}</b> phrases of ${mcfg().pn} words found in two or more verses`)})}
 let pT;$('pFil').addEventListener('input',()=>{clearTimeout(pT);pT=setTimeout(drawPhrases,250)});$('pSura').onchange=drawPhrases;
 ['cMinTok','cPhrase','cSeed','cSim'].forEach(id=>$(id).addEventListener('change',()=>{if(mtab==='similar')drawSimilar();if(mtab==='exact')drawExact();if(mtab==='phrases')drawPhrases()}));
@@ -2035,9 +2049,9 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'),s=e.
 function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');
   s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>window.XLSX?ok(window.XLSX):no();s.onerror=no;document.head.appendChild(s)})}
 $('mExport').onclick=()=>{$('mExpNote').textContent='Preparing…';
-  setTimeout(async()=>{const c=mcfg(),C=corpus(),T=k=>SIMPLE_LINE(k),R=refTxt;
+  setTimeout(async()=>{const c=mcfg(),C=corpus(),T=k=>UTH_LINE(k),R=refTxt;
     const ex=cached('ex',c=>exactRepeats(C,c.minTok)).map(g=>[g.norm,g.ks.length,g.ks.map(R).join(' ; ')]);
-    const ph=cached('ph',c=>sharedPhrases(C,c.pn)).map(p=>[p.phrase,p.ks.length,p.ks.map(R).join(' ; ')]);
+    const ph=cached('ph',c=>sharedPhrases(C,c.pn)).map(p=>[uthPhrase(p),p.ks.length,p.ks.map(R).join(' ; ')]);
     const si=cached('sim',c=>similarVerses(C,c.seed,c.sim,c.minTok)).map(x=>[R(x.k1),R(x.k2),x.sim,x.jac,x.diff,T(x.k1),T(x.k2)]);
     const sheets=[['exact_repeats',['normalized_text','count','verses'],ex],['shared_phrases',['phrase','n_verses','verses'],ph],
       ['similar_verses',['verse_1','verse_2','similarity','jaccard','word_diff (v1 -> v2)','text_1','text_2'],si]];
@@ -2104,11 +2118,11 @@ function wsScroll(){const ws=$('ws'),r=$('wsRes');ws.scrollTo({top:r.offsetTop-7
 function openWord(k,i){lastK=k;W={k,s:i,e:i,fresh:true};$('ws').hidden=false;$('wsRes').innerHTML='';wsLast=null;drawWord();
   if(window.innerWidth<700)$('ws').scrollTop=0}
 function wsPhrase(){return corpus()[W.k].ow.slice(W.s,W.e+1).join(' ')}
-function drawWord(){const v=corpus()[W.k],q=wsPhrase();if(typeof urduWS==='function')setTimeout(urduWS);
-  $('wsWord').textContent=q;$('wsRef').textContent=`${refTxt(W.k)} · ${SUR[AYS[W.k]-1][1]} · page ${pageOfAyah(W.k)}`;
+function drawWord(){const v=corpus()[W.k],q=wsPhrase(),um=uthMap(W.k);if(typeof urduWS==='function')setTimeout(urduWS);
+  $('wsWord').textContent=um.filter(x=>x.si>=W.s&&x.si<=W.e).map(x=>x.u).join(' ')||q;$('wsRef').textContent=`${refTxt(W.k)} · ${SUR[AYS[W.k]-1][1]} · page ${pageOfAyah(W.k)}`;
   const n=v.ow.length,cut=!W.all&&n>14,lo=cut?Math.max(0,W.s-5):0,hi=cut?Math.min(n-1,W.e+5):n-1;
   $('wsChips').innerHTML=(lo>0?'<button class="wc more" data-wall="1">… earlier words</button>':'')+
-    v.ow.slice(lo,hi+1).map((w,j)=>{const i=lo+j;return `<button class="wc${i>=W.s&&i<=W.e?' on':''}" data-wc="${i}">${esc(w)}</button>`}).join('')+
+    um.filter(x=>x.si>=lo&&x.si<=hi).map(({u,si:i})=>`<button class="wc${i>=W.s&&i<=W.e?' on':''}" data-wc="${i}">${esc(u)}</button>`).join('')+
     (hi<n-1?'<button class="wc more" data-wall="1">later words …</button>':'');
   $('wsFind').textContent=W.s===W.e?'Find this word':`Find this phrase (${W.e-W.s+1} words)`;
   $('wsSim').textContent=`Similar verses to ${refTxt(W.k)}`;
@@ -2139,10 +2153,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ws').hidden&&$(
 $('wsRes').addEventListener('click',e=>{const b=e.target.closest('[data-wx]');if(!b||!wsLast)return;
   if(wsLast.kind==='find'){
     if(b.dataset.wx==='pages')exportPages(wsLast.rows,`Word search: ${arQ(wsLast.q)}`);
-    else exportList('word_search_'+wsLast.q.replace(/\s+/g,'_'),'search',['ref','text'],wsLast.rows.map(x=>[refTxt(x.k),SIMPLE_LINE(x.k)]))}
+    else exportList('word_search_'+wsLast.q.replace(/\s+/g,'_'),'search',['ref','text'],wsLast.rows.map(x=>[refTxt(x.k),UTH_LINE(x.k)]))}
   else{
     if(b.dataset.wx==='pages')exportPages(wsLast.rows,`Verses similar to ${refTxt(wsLast.base)}`);
-    else exportList('similar_to_'+refTxt(wsLast.base).replace(':','-'),'similar',['ref','similarity','word_diff (base -> verse)','text'],wsLast.rows.map(x=>[refTxt(x.k),x.sim,x.diff,SIMPLE_LINE(x.k)]))}});
+    else exportList('similar_to_'+refTxt(wsLast.base).replace(':','-'),'similar',['ref','similarity','word_diff (base -> verse)','text'],wsLast.rows.map(x=>[refTxt(x.k),x.sim,x.diff,UTH_LINE(x.k)]))}});
 /* words inside any result list open the word panel too */
 document.addEventListener('click',e=>{const w=e.target.closest('[data-sw]');if(!w)return;const [k,i]=w.dataset.sw.split(',').map(Number);openWord(k,i)});
 
