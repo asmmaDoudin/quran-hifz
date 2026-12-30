@@ -372,14 +372,22 @@ input[type=number]{width:84px;text-align:center}
 @keyframes bub{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.urbubble{animation:none}}
 /* recite from memory */
-.spread.rc .w{color:transparent!important}.spread.rc .w .am{visibility:hidden}
-.spread.rc .w.rc-ok{color:var(--qink)!important}.spread.rc .w.rc-ok .am,.spread.rc .w.rc-skip .am,.spread.rc .w.rc-bad .am{visibility:visible}
-.spread.rc .w.rc-bad{color:#d0312d!important;background:rgba(208,49,45,.12);border-radius:6px}
-.spread.rc .w.rc-skip{color:#c77800!important;background:rgba(230,150,0,.12);border-radius:6px}
-.spread.rc .w.rc-hint{color:#2f6fd6!important}
-.spread.rc .w.rc-fixed{color:var(--qink)!important;text-decoration:underline wavy #d0312d;text-decoration-thickness:1px;text-underline-offset:.35em}
-.spread.rc .w.rc-next{box-shadow:inset 0 -3px 0 var(--em)}
-.recbar{border-top-color:#d0312d}.recbar.live{border-top-color:var(--em)}
+.spread.rcm .w{color:transparent!important}.spread.rcm .w .am{visibility:hidden}
+.spread.rcm .w.rc-ok{color:var(--qink)!important}.spread.rcm .w.rc-ok .am,.spread.rcm .w.rc-skip .am,.spread.rcm .w.rc-bad .am{visibility:visible}
+.spread.rcm .w.rc-bad{color:#d0312d!important;background:rgba(208,49,45,.12);border-radius:6px}
+.spread.rcm .w.rc-skip{color:#c77800!important;background:rgba(230,150,0,.12);border-radius:6px}
+.spread.rcm .w.rc-hint{color:#2f6fd6!important}
+.spread.rcm .w.rc-fixed{color:var(--qink)!important;text-decoration:underline wavy #d0312d;text-decoration-thickness:1px;text-underline-offset:.35em}
+.spread.rcm .w.rc-next{box-shadow:inset 0 -3px 0 var(--em)}
+.recbar{border-top-color:#d0312d}
+.recbar .tzrow b{min-width:0;flex:1}.recbar .tzrow span{flex:none;white-space:nowrap;font-size:16px}
+.recask{display:grid;gap:6px;font-size:14px;margin:4px 0}.recask[hidden]{display:none}.recask .btn{min-height:34px;padding:5px 16px}
+body.rec-on .view{padding-bottom:180px}
+@media(max-width:600px){.recbar{padding:8px 10px 6px}.recbar .tzrow b{font-size:14px}.recbar .recnote{display:none}
+  .recheard{font-size:17px;min-height:1.5em;margin:1px 0}
+  .recbar .recbtns{gap:4px;margin:2px 0 2px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .recbar .recbtns .tb,.recbar .recbtns select.tb{min-height:30px;padding:3px 9px;font-size:12px;flex:none}.recbar .recbtns .btn{min-height:30px;padding:3px 12px;font-size:13px;flex:none}
+  body.rec-on .view{padding-bottom:150px}}.recbar.live{border-top-color:var(--em)}
 .recheard{font:20px/1.8 Hafs,serif;color:var(--mute);min-height:1.8em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:4px 0}
 .recbtns select.tb{font-size:13px;min-height:34px;border:0;border-radius:999px;padding:5px 10px;background:var(--card2);color:var(--ink)}
 .recbtns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}.recbtns .tb{min-height:34px;font-size:13px;padding:5px 11px;background:var(--card2)}.recbtns .btn{min-height:34px;padding:5px 16px}
@@ -813,8 +821,9 @@ input[type=number]{width:84px;text-align:center}
 <div class="tzpill recbar" id="recBar" hidden role="status" aria-live="polite">
   <div class="tzrow"><b id="recMsg">Listening…</b><span id="recCnt"></span></div>
   <div class="recheard" id="recHeard" dir="rtl" lang="ar"></div>
+  <div class="recask" id="recAsk" hidden><span>Tarteel AI downloads once (about 165 MB, Wi-Fi recommended), then works on this device.</span><span class="recbtns"><button class="btn" id="recDl">Download</button><button class="tb" id="recUseWeb">Use device speech</button></span></div>
   <div class="recbtns"><select id="recEngine" class="tb" aria-label="Listening engine"><option value="tarteel">Tarteel AI (on device)</option><option value="web">Device speech</option></select><button class="tb" id="recStrict" aria-pressed="false">Strict: off</button><button class="tb" id="recHint">Show next word</button><button class="tb" id="recRestart">Restart page</button><button class="btn light" id="recStop">Stop</button></div>
-  <small class="mute">Tap any word to start from there. Tarteel shows words after each short pause. Tashkeel and pronunciation mistakes may not be caught.</small>
+  <small class="mute recnote">Tap any word to start from there. Tarteel shows words after each short pause. Tashkeel and pronunciation mistakes may not be caught.</small>
 </div>
 <audio id="aud" preload="auto"></audio>
 
@@ -1404,7 +1413,7 @@ function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return m||n;let p=[...Ar
 const rcR=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length);
 function wMatch(a,b){if(!a||!b)return false;if(a===b)return true;const x=rcSk(a),y=rcSk(b);return x.length>=2&&x===y}
 function beep(f,d){try{if(!rcCtx)return;const o=rcCtx.createOscillator(),g=rcCtx.createGain();o.type='triangle';o.frequency.value=f||330;g.gain.value=.18;o.connect(g);g.connect(rcCtx.destination);const t=rcCtx.currentTime;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+(d||.25));o.start(t);o.stop(t+(d||.25))}catch(_){}try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}}
-function rcBuild(){if(!RC)return;SP.classList.add('rc');RC.words=[...SP.querySelectorAll('.page:not([hidden]) .w')].filter(e=>e.offsetParent!==null||true);
+function rcBuild(){if(!RC)return;SP.classList.add('rcm');RC.words=[...SP.querySelectorAll('.page:not([hidden]) .w')].filter(e=>e.offsetParent!==null||true);
   RC.exp=RC.words.map(e=>arNorm(e.textContent));RC.i=0;RC.started=false;rcPaint()}
 function rcCls(e,c){e.classList.remove('rc-ok','rc-bad','rc-skip','rc-hint','rc-fixed');if(c)e.classList.add(c)}
 function rcPaint(){if(!RC)return;RC.words.forEach((e,j)=>e.classList.toggle('rc-next',j===RC.i));
@@ -1491,8 +1500,11 @@ async function ttMic(){const ms=await navigator.mediaDevices.getUserMedia({audio
   src.connect(pr);pr.connect(ctx.destination);
   return ()=>{try{pr.disconnect();src.disconnect();ms.getTracks().forEach(t=>t.stop());ctx.close()}catch(_){}}}
 async function rcStartTarteel(){RC.engine='tarteel';RC.tWords=[];RC.tHeard='';
-  if(!ttReady&&!localStorage.getItem('quranHifz.tarteel')&&!confirm('Tarteel AI needs a one-time download of about 165 MB (Wi-Fi recommended). It then works on this device without sending your voice anywhere. Download now?')){
-    $('recEngine').value='web';st.rcEngine='web';save();RC.engine='web';try{RC.rec=rcListen()}catch(_){rcStop()}return}
+  if(!ttReady&&!localStorage.getItem('quranHifz.tarteel')){       // ask inside the bar (a browser pop-up can resize the page on phones)
+    $('recMsg').textContent='Download Tarteel AI?';$('recAsk').hidden=false;
+    const ok=await new Promise(res=>{$('recDl').onclick=()=>res(true);$('recUseWeb').onclick=()=>res(false)});
+    $('recAsk').hidden=true;if(!RC||!RC.on)return;
+    if(!ok){$('recEngine').value='web';st.rcEngine='web';save();RC.engine='web';try{RC.rec=rcListen()}catch(_){rcStop()}return}}
   $('recMsg').textContent='Loading the Tarteel model…';
   try{await ttEnsure()}catch(m){toast('Could not load Tarteel ('+String(m).slice(0,60)+'). Using device speech instead.');if(RC){RC.engine='web';try{RC.rec=rcListen()}catch(_){rcStop()}}return}
   if(!RC||!RC.on)return;
@@ -1504,12 +1516,12 @@ function rcStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecogni
   if(Q)stop();if(penOn)$('penBtn').click();
   try{rcCtx=rcCtx||new (window.AudioContext||window.webkitAudioContext)();rcCtx.resume()}catch(_){}
   RC={on:true,strict:!!st.rcStrict,errs:0,skips:0,used:0,live:false,engine:st.rcEngine||'tarteel'};rcBuild();
-  $('recBar').hidden=false;$('recBtn').setAttribute('aria-pressed','true');$('recBtn').classList.add('on');rcStrictUI();$('recEngine').value=RC.engine;
+  $('recBar').hidden=false;document.body.classList.add('rec-on');$('recBtn').setAttribute('aria-pressed','true');$('recBtn').classList.add('on');rcStrictUI();$('recEngine').value=RC.engine;
   if(RC.engine==='tarteel'){rcStartTarteel();return}
   try{RC.rec=rcListen()}catch(e){toast('Could not start the microphone');rcStop()}}
 function rcStop(){if(!RC)return;const r=RC.rec;RC.on=false;try{r&&r.abort()}catch(_){};try{RC.micStop&&RC.micStop()}catch(_){};ttQ.length=0;
-  SP.classList.remove('rc');SP.querySelectorAll('.w').forEach(e=>{rcCls(e);e.classList.remove('rc-next')});RC=null;
-  $('recBar').hidden=true;$('recBtn').setAttribute('aria-pressed','false');$('recBtn').classList.remove('on')}
+  SP.classList.remove('rcm');SP.querySelectorAll('.w').forEach(e=>{rcCls(e);e.classList.remove('rc-next')});RC=null;
+  $('recBar').hidden=true;$('recAsk').hidden=true;document.body.classList.remove('rec-on');$('recBtn').setAttribute('aria-pressed','false');$('recBtn').classList.remove('on')}
 function rcStrictUI(){$('recStrict').setAttribute('aria-pressed',st.rcStrict?'true':'false');$('recStrict').textContent=st.rcStrict?'Strict: on':'Strict: off'}
 $('recBtn').onclick=()=>RC?rcStop():rcStart();
 $('recEngine').onchange=e=>{st.rcEngine=e.target.value;save();if(RC){rcStop();rcStart()}};$('recStop').onclick=rcStop;
