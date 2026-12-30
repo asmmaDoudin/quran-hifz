@@ -822,7 +822,7 @@ body.rec-on .view{padding-bottom:180px}
   <div class="tzrow"><b id="recMsg">Listening…</b><span id="recCnt"></span></div>
   <div class="recheard" id="recHeard" dir="rtl" lang="ar"></div>
   <div class="recask" id="recAsk" hidden><span id="recAskTxt"></span><span class="recbtns"><button class="btn" id="recDl">Download</button><button class="tb" id="recUseWeb">Use device speech</button></span></div>
-  <div class="recbtns"><select id="recEngine" class="tb" aria-label="Listening engine"><option value="tarteel">Tarteel AI · small (40 MB)</option><option value="tarteel-base">Tarteel AI · larger (165 MB)</option><option value="web">Device speech</option></select><button class="tb" id="recStrict" aria-pressed="false">Strict: off</button><button class="tb" id="recHint">Show next word</button><button class="tb" id="recRestart">Restart page</button><button class="btn light" id="recStop">Stop</button></div>
+  <div class="recbtns"><select id="recEngine" class="tb" aria-label="Listening engine"><option value="tarteel">Tarteel AI · small (65 MB)</option><option value="tarteel-base">Tarteel AI · larger (160 MB)</option><option value="web">Device speech</option></select><button class="tb" id="recStrict" aria-pressed="false">Strict: off</button><button class="tb" id="recHint">Show next word</button><button class="tb" id="recRestart">Restart page</button><button class="btn light" id="recStop">Stop</button></div>
   <small class="mute recnote">Tap any word to start from there. Tarteel shows words after each short pause. Tashkeel and pronunciation mistakes may not be caught.</small>
 </div>
 <audio id="aud" preload="auto"></audio>
@@ -1454,8 +1454,9 @@ function rcListen(){const SR=window.SpeechRecognition||window.webkitSpeechRecogn
   r.start();return r}
 /* ---- Tarteel AI: tarteel-ai/whisper-base-ar-quran, run on this device with transformers.js ---- */
 // two sizes of Tarteel's model: the small one fits comfortably in a phone's memory
-const TTM={'tarteel':{id:'Sharjeelbaig/whisper-tiny-ar-quran-onnx',dtype:{encoder_model:'q8',decoder_model_merged:'q8'},mb:40,gpu:false},
-  'tarteel-base':{id:'YunusZJ/whisper-base-ar-quran-ONNX',dtype:{encoder_model:'q8',decoder_model_merged:'q4'},mb:165,gpu:true}};
+// the encoder must not be the 8-bit one: browsers can't run its ConvInteger step (full-size or 4-bit instead)
+const TTM={'tarteel':{id:'Sharjeelbaig/whisper-tiny-ar-quran-onnx',dtype:{encoder_model:'fp32',decoder_model_merged:'q8'},mb:65,gpu:false},
+  'tarteel-base':{id:'YunusZJ/whisper-base-ar-quran-ONNX',dtype:{encoder_model:'q4',decoder_model_merged:'q4'},mb:160,gpu:true}};
 const TT_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 const isTT=e=>e in TTM;
 let ttW=null,ttReady=false,ttBusy=false,ttQ=[],ttLoad=null,ttModel=null;
