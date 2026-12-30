@@ -822,7 +822,7 @@ body.rec-on .view{padding-bottom:180px}
   <div class="tzrow"><b id="recMsg">Listening…</b><span id="recCnt"></span></div>
   <div class="recheard" id="recHeard" dir="rtl" lang="ar"></div>
   <div class="recask" id="recAsk" hidden><span id="recAskTxt"></span><span class="recbtns"><button class="btn" id="recDl">Download</button><button class="tb" id="recUseWeb">Use device speech</button></span></div>
-  <div class="recbtns"><select id="recEngine" class="tb" aria-label="Listening engine"><option value="tarteel">Tarteel AI · small (65 MB)</option><option value="tarteel-base">Tarteel AI · larger (160 MB)</option><option value="web">Device speech</option></select><button class="tb" id="recStrict" aria-pressed="false">Strict: off</button><button class="tb" id="recHint">Show next word</button><button class="tb" id="recRestart">Restart page</button><button class="btn light" id="recStop">Stop</button></div>
+  <div class="recbtns"><select id="recEngine" class="tb" aria-label="Listening engine"><option value="tarteel">Tarteel AI · fast (65 MB)</option><option value="tarteel-base">Tarteel AI · larger, slower (160 MB)</option><option value="web">Device speech</option></select><button class="tb" id="recStrict" aria-pressed="false">Strict: off</button><button class="tb" id="recHint">Show next word</button><button class="tb" id="recRestart">Restart page</button><button class="btn light" id="recStop">Stop</button></div>
   <small class="mute recnote">Tap any word to start from there. Tarteel shows words after each short pause. Tashkeel and pronunciation mistakes may not be caught.</small>
 </div>
 <audio id="aud" preload="auto"></audio>
@@ -1471,7 +1471,7 @@ function ttWorker(){if(ttW)return ttW;
         try{asr=await pipeline('automatic-speech-recognition',m.id,opts(m,'wasm'))}catch(e2){return self.postMessage({type:'error',msg:msg(e2)})}}
       self.postMessage({type:'ready'})}
     if(m.type==='run'){let out;try{out=await asr(m.audio,{language:'arabic',task:'transcribe'})}catch(_){try{out=await asr(m.audio)}catch(err){out={text:''}}}
-      self.postMessage({type:'text',text:(out&&out.text)||''})}};`;
+      self.postMessage({type:'text',text:(out&&out.text)||'',fin:m.fin,id:m.id})}};`;
   ttW=new Worker(window.__TT_WORKER||URL.createObjectURL(new Blob([src],{type:'text/javascript'})),{type:'module'});
   const files={};
   ttW.onmessage=e=>{const m=e.data;
@@ -1479,7 +1479,7 @@ function ttWorker(){if(ttW)return ttW;
       if(RC&&!ttReady)$('recMsg').textContent=`Downloading Tarteel AI… ${Math.round(a/b*100)}% of ${Math.round(b/1048576)} MB`}
     if(m.type==='ready'){ttReady=true;try{localStorage.setItem('quranHifz.tt.'+ttModel,'1')}catch(_){};ttLoad&&ttLoad.res()}
     if(m.type==='error'){ttLoad&&ttLoad.rej&&ttLoad.rej(m.msg)}
-    if(m.type==='text'){ttBusy=false;rcTText(m.text);ttNext()}};
+    if(m.type==='text'){ttBusy=false;if(m.fin===false)rcTInterim(m.text,m.id);else rcTText(m.text);ttNext()}};
   ttW.onerror=e=>{ttLoad&&ttLoad.rej&&ttLoad.rej(e.message||'worker failed');ttW=null};
   return ttW}
 function ttEnsure(eng){
@@ -1495,7 +1495,11 @@ function ttEnsure(eng){
         try{ttW&&ttW.terminate()}catch(_){};ttW=null;await once(false)}
     })();L.p.catch(()=>{L.failed=1})}
   return ttLoad.p}
-function ttNext(){if(ttBusy||!ttQ.length||!ttW)return;ttBusy=true;const a=ttQ.shift();ttW.postMessage({type:'run',audio:a},[a.buffer])}
+let ttCid=0;                                         // number of the phrase being spoken now
+function ttNext(){if(ttBusy||!ttQ.length||!ttW)return;ttBusy=true;const j=ttQ.shift();ttW.postMessage({type:'run',audio:j.a,fin:j.fin,id:j.id},[j.a.buffer])}
+// while you are still reciting: show the words that match so far (mistakes are only marked when you pause)
+function rcTInterim(t,id){if(!RC||!RC.on||!isTT(RC.engine)||id!==ttCid)return;
+  const w=t.split(/\s+/).map(arNorm).filter(Boolean);rcWords(RC.tWords,w,(RC.tHeard+' '+t).trim())}
 function rcTText(t){if(!RC||!RC.on||!isTT(RC.engine))return;const w=t.split(/\s+/).map(arNorm).filter(Boolean);
   RC.tWords.push(...w);RC.tHeard=(RC.tHeard+' '+t).trim();rcWords(RC.tWords,[],RC.tHeard)}
 window.__rcT=rcTText;   // for testing
@@ -1504,14 +1508,17 @@ async function ttMic(){const ms=await navigator.mediaDevices.getUserMedia({audio
   const C=window.AudioContext||window.webkitAudioContext;let ctx;try{ctx=new C({sampleRate:16000})}catch(_){ctx=new C()}
   const sr=ctx.sampleRate,src=ctx.createMediaStreamSource(ms),pr=ctx.createScriptProcessor(4096,1,1),fl=Math.round(4096/sr*1000);
   let chunk=[],len=0,talking=false,quiet=0,floor=.004,pre=null;   // start with a low quiet level, so speech at once is caught
-  const flush=()=>{if(len<sr*.5){chunk=[];len=0;return}const a=new Float32Array(len);let o=0;chunk.forEach(c=>{a.set(c,o);o+=c.length});chunk=[];len=0;
-    let out=a;if(sr!==16000){const r=sr/16000,n=Math.floor(a.length/r);out=new Float32Array(n);for(let i=0;i<n;i++)out[i]=a[Math.floor(i*r)]}
-    ttQ.push(out);ttNext()};
+  let lastI=0;
+  const pcm=()=>{const a=new Float32Array(len);let o=0;chunk.forEach(c=>{a.set(c,o);o+=c.length});
+    if(sr===16000)return a;const r=sr/16000,n=Math.floor(a.length/r),out=new Float32Array(n);for(let i=0;i<n;i++)out[i]=a[Math.floor(i*r)];return out};
+  const flush=()=>{if(len<sr*.5){chunk=[];len=0;lastI=0;return}const out=pcm();chunk=[];len=0;lastI=0;
+    ttQ.push({a:out,fin:true,id:ttCid});ttCid++;ttNext()};
+  const interim=()=>{if(ttBusy||ttQ.length||len<sr*.8||len-lastI<sr*.9)return;lastI=len;ttQ.push({a:pcm(),fin:false,id:ttCid});ttNext()};
   pr.onaudioprocess=e=>{if(!RC||!RC.on)return;const d=new Float32Array(e.inputBuffer.getChannelData(0));let s2=0;for(let i=0;i<d.length;i++)s2+=d[i]*d[i];const rms=Math.sqrt(s2/d.length);
-    floor=Math.min(floor*1.02+1e-5,Math.max(rms,1e-4));const speech=rms>Math.max(.012,floor*3);
+    floor=Math.min(floor*1.02+1e-5,Math.max(rms,1e-4));const speech=rms>Math.max(.008,floor*3);
     if(speech){if(!talking&&pre){chunk.push(pre);len+=pre.length}talking=true;quiet=0}
     if(talking){chunk.push(d);len+=d.length;if(!speech)quiet+=fl;
-      if((quiet>=550&&len>sr*.6)||len>=sr*12){flush();talking=quiet<550}}
+      if((quiet>=450&&len>sr*.6)||len>=sr*12){flush();talking=quiet<450}else if(speech)interim()}
     pre=d};
   src.connect(pr);pr.connect(ctx.destination);
   return ()=>{try{pr.disconnect();src.disconnect();ms.getTracks().forEach(t=>t.stop());ctx.close()}catch(_){}}}
