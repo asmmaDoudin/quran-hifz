@@ -52,7 +52,8 @@ select,input{font:16px Inter,sans-serif;padding:8px 10px;border-radius:8px;borde
 .w{cursor:pointer;border-radius:4px;transition:background .15s}
 .am{color:var(--em);cursor:pointer}
 :root:not([data-theme=light]) .am{color:light-dark(var(--em),#d9c48d)}
-.w.sel,.am.sel{background:color-mix(in srgb,var(--em) 9%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--em) 45%,transparent)}
+/* playing range: a thin underline only, so the page keeps its shape */
+.w.sel,.am.sel{box-shadow:inset 0 -1.5px 0 color-mix(in srgb,var(--em) 35%,transparent)}
 .spread .w.th{color:transparent!important}
 .tzpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:12;width:min(560px,calc(100% - 20px));background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--em);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 14px}
 .tzpill[hidden]{display:none}.tzpill.gap{border-top-color:var(--gold)}
@@ -63,7 +64,8 @@ select,input{font:16px Inter,sans-serif;padding:8px 10px;border-radius:8px;borde
 .tzset{font-size:14px;color:var(--mute)}.tzset label{display:flex;gap:6px;align-items:center}.tzset .chk input{width:20px;height:20px;min-height:0;accent-color:var(--em)}
 .toast{z-index:13}
 .w.hit{background:color-mix(in srgb,var(--gold) 45%,transparent);box-shadow:inset 0 -2px 0 var(--gold)}
-.w.on,.am.on{background:color-mix(in srgb,var(--gold) 38%,transparent)}
+/* current ayah: a marker-pen band behind the letters, not a tall box */
+.w.on,.am.on{background:linear-gradient(transparent 22%,color-mix(in srgb,var(--gold) 34%,transparent) 22% 84%,transparent 84%);border-radius:0}
 .sh{display:flex;justify-content:center;align-items:center;font-family:Amiri,serif;color:var(--em);border:2px double var(--gold);border-radius:6px;background:color-mix(in srgb,var(--em) 8%,transparent);margin:.12em 0;line-height:1.7;font-size:.8em}
 :root:not([data-theme=light]) .sh{color:light-dark(var(--em),#d9c48d)}
 .bsm{justify-content:center}
