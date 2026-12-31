@@ -560,6 +560,7 @@ body.rec-on .view{padding-bottom:180px}
     <label class="sl">Streamline <b id="smV"></b><input type="range" id="smR" min="0" max="95"></label>
     <span class="sep"></span>
     <label class="tg"><input type="checkbox" id="pOnly"> Pencil only</label>
+    <label class="tg" title="With the Pencil, a resting hand or palm is ignored"><input type="checkbox" id="pPalm"> Ignore my hand</label>
     <label class="tg"><input type="checkbox" id="pPress"> Pressure</label>
     <span class="sep"></span>
     <button class="tb" id="undoBtn" title="Undo (two-finger tap)">↶</button><button class="tb" id="redoBtn" title="Redo (three-finger tap)">↷</button><button class="tb" id="clrBtn">Clear page</button>
@@ -1360,7 +1361,7 @@ function urSay(t,btn){if(!t)return;wA.pause();try{speechSynthesis.cancel()}catch
   wA.onended=done;wA.onerror=()=>{wA.onerror=null;wA.onended=null;dev()};wA.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ur&q='+encodeURIComponent(t);wA.play().catch(()=>dev())}
 function traceInit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);
   const x=cv.getContext('2d');x.scale(d,d);x.lineCap=x.lineJoin='round';x.lineWidth=3.2;x.strokeStyle='#0b6e57';let last=null;
-  cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){};const b=cv.getBoundingClientRect();last=[e.clientX-b.left,e.clientY-b.top];e.preventDefault()};
+  cv.onpointerdown=e=>{if(e.pointerType==='touch'&&st.draw&&st.draw.pencilOnly&&st.draw.palm!==false){e.preventDefault();return}try{cv.setPointerCapture(e.pointerId)}catch(_){};const b=cv.getBoundingClientRect();last=[e.clientX-b.left,e.clientY-b.top];e.preventDefault()};
   cv.onpointermove=e=>{if(!last)return;const b=cv.getBoundingClientRect(),p=[e.clientX-b.left,e.clientY-b.top];
     x.lineWidth=e.pointerType==='pen'&&e.pressure?1.5+e.pressure*4:3.2;x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();last=p};
   cv.onpointerup=cv.onpointercancel=()=>{last=null}}
@@ -1680,7 +1681,7 @@ const BRUSHES=[
   {id:'pen',name:'Pen',sz:3,op:1},{id:'pencil',name:'Pencil',sz:3,op:.9},{id:'nib',name:'Qalam',sz:6,op:1},
   {id:'brush',name:'Brush',sz:7,op:1},{id:'marker',name:'Marker',sz:6,op:.95},{id:'hl',name:'Highlighter',sz:10,op:.35},{id:'er',name:'Eraser',sz:14,op:1}];
 const PALETTE=['#111111','#c62828','#1565c0','#2e7d32','#b8862b','#6a1b9a','#ef6c00','#ffffff'];
-const DD={b:'pen',c:'#c62828',sz:{},op:{},sm:.35,pencilOnly:false,pressure:true};
+const DD={b:'pen',c:'#c62828',sz:{},op:{},sm:.35,pencilOnly:false,pressure:true,palm:true};
 BRUSHES.forEach(b=>{DD.sz[b.id]=b.sz;DD.op[b.id]=b.op});
 st.draw={...DD,...(st.draw||{}),sz:{...DD.sz,...((st.draw||{}).sz||{})},op:{...DD.op,...((st.draw||{}).op||{})}};
 const D=st.draw;let penOn=false,live=null,inkP=PAGES[0];
@@ -1772,8 +1773,17 @@ function endStroke(cancel){if(!live)return;clearTimeout(live.hold);if(liveRaf){c
   const {P,s,tip}=live;live=null;
   if(tip&&!s.line&&s.p.length){const n=s.p.length;if(Math.hypot(tip[0]-s.p[n-3],tip[1]-s.p[n-2])>.0008)s.p.push(...tip)}   // finish exactly where the pencil lifted
   if(!cancel&&s.p.length){P.strokes.push(s);P.redo=[];strokeTo(P.cctx,s,pageW(P));saveInk(P)}present(P)}
+/* palm rejection: with the Pencil, touches that start while it writes (or just after), or that are as big as a palm, are ignored */
+const palmIds=new Set();let lastPen=0;
+const palmOn=()=>penOn&&D.pencilOnly&&D.palm!==false;
+function isPalm(e){if(e.pointerType!=='touch'||!palmOn())return false;
+  return (live&&live.type==='pen')||Date.now()-lastPen<1200||e.width>40||e.height>40}
 function wantsDraw(e){if(!penOn||spaceDown)return false;if(e.pointerType==='pen')return true;if(e.pointerType==='mouse')return e.button===0;return !D.pencilOnly}
-VP.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,type:e.pointerType});noClick=false;
+VP.addEventListener('pointerdown',e=>{
+  if(isPalm(e)){palmIds.add(e.pointerId);e.preventDefault();noClick=true;return}
+  if(e.pointerType==='pen'){lastPen=Date.now();
+    if(palmOn())ptrs.forEach((q,id)=>{if(q.type==='touch'){palmIds.add(id);ptrs.delete(id)}}),pinch=pan=tap=null}   // a hand already resting: forget it
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,type:e.pointerType});noClick=false;
   if(e.pointerType==='pen'&&penOn&&!D.pencilOnly){D.pencilOnly=true;save();drawUI();toast('Apple Pencil detected — Pencil draws, fingers pan and zoom')}
   const touches=[...ptrs.values()].filter(p=>p.type==='touch');
   if(e.pointerType==='touch'&&touches.length>=2){
@@ -1783,7 +1793,7 @@ VP.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clie
     tap=tap||{t0:Date.now(),n:0,moved:false};tap.n=Math.max(tap.n,touches.length);noClick=true;return}
   if(ptrs.size===1&&wantsDraw(e)){e.preventDefault();try{VP.setPointerCapture(e.pointerId)}catch(_){}startStroke(e);return}
   if(ptrs.size===1&&(Z>1||spaceDown||e.button===1)){pan={x:e.clientX,y:e.clientY,tx:TX,ty:TY,moved:false}}});
-VP.addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(q){q.x=e.clientX;q.y=e.clientY;if(tap&&Math.hypot(q.x-q.x0,q.y-q.y0)>12)tap.moved=true}
+VP.addEventListener('pointermove',e=>{if(palmIds.has(e.pointerId)){e.preventDefault();return}if(e.pointerType==='pen')lastPen=Date.now();const q=ptrs.get(e.pointerId);if(q){q.x=e.clientX;q.y=e.clientY;if(tap&&Math.hypot(q.x-q.x0,q.y-q.y0)>12)tap.moved=true}
   if(live&&e.pointerId===live.id){let ev=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!ev.length)ev=[e];ev.forEach(addPoint);
     live.pred=null;if(!live.s.line&&e.getPredictedEvents){const pe=e.getPredictedEvents();if(pe&&pe.length){live.pred=[];pe.slice(0,2).forEach(q=>{const [x,y]=norm(live.P,q);live.pred.push(x,y,live.tip[2])})}}
     if(Math.hypot(e.clientX-live.lx,e.clientY-live.ly)>4){live.lx=e.clientX;live.ly=e.clientY;holdTimer()}scheduleLive();return}
@@ -1791,7 +1801,7 @@ VP.addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(q){q.x=e.
     Z=Math.min(6,Math.max(1,pinch.z0*d/pinch.d0));TX=(a.x+b.x)/2-pinch.bx-pinch.ux*Z;TY=(a.y+b.y)/2-pinch.by-pinch.uy*Z;if(Z===1){TX=TY=0}applyZ();return}
   if(pan&&q){const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(!pan.moved&&Math.hypot(dx,dy)<5)return;
     if(!pan.moved){pan.moved=true;try{VP.setPointerCapture(e.pointerId)}catch(_){}}noClick=true;TX=pan.tx+dx;TY=pan.ty+dy;applyZ()}});
-function upPtr(e){if(live&&e.pointerId===live.id)endStroke(e.type==='pointercancel'&&Date.now()-live.t0<200);
+function upPtr(e){if(palmIds.delete(e.pointerId)){noClick=true;return}if(e.pointerType==='pen')lastPen=Date.now();if(live&&e.pointerId===live.id)endStroke(e.type==='pointercancel'&&Date.now()-live.t0<200);
   ptrs.delete(e.pointerId);if([...ptrs.values()].filter(p=>p.type==='touch').length<2)pinch=null;if(!ptrs.size){pan=null;
     if(tap){const ok=!tap.moved&&Date.now()-tap.t0<350;if(ok&&tap.n===2)undo();else if(ok&&tap.n>=3)redo();tap=null}}}
 VP.addEventListener('pointerup',upPtr);VP.addEventListener('pointercancel',upPtr);
@@ -1825,7 +1835,7 @@ function drawUI(){$('penBtn').classList.toggle('on',penOn);$('penBtn').setAttrib
   document.querySelectorAll('#pal .sw[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c.toLowerCase()===D.c.toLowerCase()));
   $('cPick').value=D.c;$('cPick').parentElement.style.background=PALETTE.includes(D.c)?'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':D.c;
   $('szR').value=D.sz[D.b];$('szV').textContent=D.sz[D.b];$('opR').value=Math.round(D.op[D.b]*100);$('opV').textContent=Math.round(D.op[D.b]*100)+'%';
-  $('smR').value=Math.round(D.sm*100);$('smV').textContent=Math.round(D.sm*100)+'%';$('pOnly').checked=D.pencilOnly;$('pPress').checked=D.pressure;
+  $('smR').value=Math.round(D.sm*100);$('smV').textContent=Math.round(D.sm*100)+'%';$('pOnly').checked=D.pencilOnly;$('pPress').checked=D.pressure;$('pPalm').checked=D.palm!==false;$('pPalm').disabled=!D.pencilOnly;
   $('pal').style.opacity=D.b==='er'?.4:1;touchMode()}
 function penUI(){drawUI()}
 $('penBtn').onclick=()=>{penOn=!penOn;drawUI();if(penOn)toast(D.pencilOnly?'Drawing on — Apple Pencil draws, fingers pan and zoom':'Drawing on — tap ✎ Draw again to go back to tapping words')};
@@ -1836,6 +1846,7 @@ $('szR').oninput=e=>{D.sz[D.b]=+e.target.value;save();drawUI()};
 $('opR').oninput=e=>{D.op[D.b]=+e.target.value/100;save();drawUI()};
 $('smR').oninput=e=>{D.sm=+e.target.value/100;save();drawUI()};
 $('pOnly').onchange=e=>{D.pencilOnly=e.target.checked;save();drawUI()};
+$('pPalm').onchange=e=>{D.palm=e.target.checked;save();toast(D.palm?'Your hand is ignored while you write with the Pencil':'Fingers work again while drawing')};
 $('pPress').onchange=e=>{D.pressure=e.target.checked;save()};
 $('visSel').value=st.vis;SP.dataset.vis=st.vis;
 $('visSel').onchange=e=>{st.vis=e.target.value;SP.dataset.vis=st.vis;save()};
