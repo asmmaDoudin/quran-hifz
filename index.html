@@ -1037,7 +1037,7 @@ let curPage=0,shown=[];const BASM=WORDS.slice(0,4).map(esc).join(' ');
 const SP=$('spread');
 const PAGES=['pgR','pgL'].map(id=>{const el=$(id);
   el.innerHTML='<div class="inner"><div class="phead"><span class="hs"></span><span class="hj"></span></div><div class="txt"><div class="lines"></div><canvas class="ink"></canvas></div><div class="pfoot"></div></div>';
-  const cv=el.querySelector('canvas');return{el,pg:0,lines:el.querySelector('.lines'),txt:el.querySelector('.txt'),cv,ctx:cv.getContext('2d'),strokes:[]}});
+  const cv=el.querySelector('canvas');return{el,pg:0,lines:el.querySelector('.lines'),txt:el.querySelector('.txt'),cv,ctx:(cv.getContext('2d',{desynchronized:true})||cv.getContext('2d')),strokes:[]}});
 function twoUp(){if(st.learn)return false;const v=st.view||'auto';if(v==='two')return true;if(v==='one')return false;
   const w=innerWidth,h=innerHeight;return w>=1000||(w>=640&&w>h)}
 function pageRows(pg,hits){
@@ -1711,15 +1711,28 @@ function drawBrush(c,s,W){const p=s.p,n=p.length/3,base=s.w*W,X=i=>p[i*3]*W,Y=i=
   if(s.b==='hl'||s.b==='marker'||s.b==='er'||s.line){c.lineWidth=wAt(0);c.beginPath();c.moveTo(X(0),Y(0));
     for(let i=1;i<n-1;i++)c.quadraticCurveTo(X(i),Y(i),(X(i)+X(i+1))/2,(Y(i)+Y(i+1))/2);c.lineTo(X(n-1),Y(n-1));c.stroke();return}
   for(let i=0;i<n-1;i++){c.lineWidth=(wAt(i)+wAt(i+1))/2;c.beginPath();c.moveTo(X(i),Y(i));c.lineTo(X(i+1),Y(i+1));c.stroke()}}
-function strokeTo(ctx,s,W){const cw=ctx.canvas.width,ch=ctx.canvas.height;if(!cw||!s.p.length)return;
+function strokeTo(ctx,s,W,bb){const cw=ctx.canvas.width,ch=ctx.canvas.height;if(!cw||!s.p.length)return;
   if(scratch.width!==cw||scratch.height!==ch){scratch.width=cw;scratch.height=ch}
-  const k=cw/W;sctx.setTransform(1,0,0,1,0,0);sctx.clearRect(0,0,cw,ch);sctx.setTransform(k,0,0,k,0,0);
-  sctx.fillStyle=sctx.strokeStyle=s.b==='er'?'#000':s.c;drawBrush(sctx,s,W);
-  if(s.b==='pencil'){sctx.setTransform(1,0,0,1,0,0);sctx.globalCompositeOperation='destination-out';sctx.fillStyle=sctx.createPattern(NOISE,'repeat');sctx.fillRect(0,0,cw,ch);sctx.globalCompositeOperation='source-over'}
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=s.o;ctx.globalCompositeOperation=s.b==='er'?'destination-out':'source-over';ctx.drawImage(scratch,0,0);ctx.restore()}
+  const [bx,by,bw,bh]=bb||[0,0,cw,ch];if(bw<=0||bh<=0)return;
+  const k=cw/W;sctx.setTransform(1,0,0,1,0,0);sctx.clearRect(bx,by,bw,bh);
+  sctx.save();if(bb){sctx.beginPath();sctx.rect(bx,by,bw,bh);sctx.clip()}
+  sctx.setTransform(k,0,0,k,0,0);sctx.fillStyle=sctx.strokeStyle=s.b==='er'?'#000':s.c;drawBrush(sctx,s,W);
+  if(s.b==='pencil'){sctx.setTransform(1,0,0,1,0,0);sctx.globalCompositeOperation='destination-out';sctx.fillStyle=sctx.createPattern(NOISE,'repeat');sctx.fillRect(bx,by,bw,bh);sctx.globalCompositeOperation='source-over'}
+  sctx.restore();
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=s.o;ctx.globalCompositeOperation=s.b==='er'?'destination-out':'source-over';ctx.drawImage(scratch,bx,by,bw,bh,bx,by,bw,bh);ctx.restore()}
+/* the stroke being drawn, plus a tail to the pencil tip and the browser's predicted points (so the ink never trails behind) */
+function liveShape(){const s=live.s;if(s.line||!live.tip)return s;const p=s.p.slice();p.push(...live.tip);if(live.pred)p.push(...live.pred);return Object.assign({},s,{p})}
+function liveBox(P,sh){const cw=P.cv.width,ch=P.cv.height,W=pageW(P),k=cw/W,p=sh.p;if(!p.length)return null;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<p.length;i+=3){const x=p[i]*W*k,y=p[i+1]*W*k;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const pad=sh.w*W*k*3+6;return[Math.max(0,Math.floor(x0-pad)),Math.max(0,Math.floor(y0-pad)),0,0,Math.min(cw,Math.ceil(x1+pad)),Math.min(ch,Math.ceil(y1+pad))]}
+function presentLive(){liveRaf=0;if(!live)return;const P=live.P,c=P.ctx,sh=liveShape(),b=liveBox(P,sh);if(!b)return;
+  let [x0,y0,,,x1,y1]=b;if(live.bb){x0=Math.min(x0,live.bb[0]);y0=Math.min(y0,live.bb[1]);x1=Math.max(x1,live.bb[2]);y1=Math.max(y1,live.bb[3])}
+  live.bb=[b[0],b[1],b[4],b[5]];const r=[x0,y0,x1-x0,y1-y0];if(r[2]<=0||r[3]<=0)return;
+  c.setTransform(1,0,0,1,0,0);c.clearRect(...r);if(P.cache.width)c.drawImage(P.cache,...r,...r);strokeTo(c,sh,pageW(P),r)}
+let liveRaf=0;const scheduleLive=()=>{if(!liveRaf)liveRaf=requestAnimationFrame(presentLive)};
 const pageW=P=>P.txt.offsetWidth;
 function rebuild(P){const W=pageW(P);P.cctx.setTransform(1,0,0,1,0,0);P.cctx.clearRect(0,0,P.cache.width,P.cache.height);P.strokes.forEach(s=>strokeTo(P.cctx,s,W))}
-function present(P){const c=P.ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,P.cv.width,P.cv.height);if(!P.cache||!P.cache.width||!P.cache.height)return;c.drawImage(P.cache,0,0);if(live&&live.P===P)strokeTo(c,live.s,pageW(P))}
+function present(P){const c=P.ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,P.cv.width,P.cv.height);if(!P.cache||!P.cache.width||!P.cache.height)return;c.drawImage(P.cache,0,0);if(live&&live.P===P){strokeTo(c,liveShape(),pageW(P));live.bb=null}}
 function sizeInk(){const sc=Math.min((window.devicePixelRatio||1)*Z,3);
   PAGES.forEach(P=>{if(!P.pg)return;const w=P.txt.offsetWidth,h=P.txt.offsetHeight;
     const cw=Math.round(w*sc),ch=Math.round(h*sc);if(P.cv.width!==cw||P.cv.height!==ch){P.cv.width=P.cache.width=cw;P.cv.height=P.cache.height=ch}
@@ -1746,6 +1759,7 @@ const ptrs=new Map();let pinch=null,pan=null,tap=null,noClick=false,spaceDown=fa
 const pageAt=(x,y)=>PAGES.find(P=>{if(!P.pg)return false;const r=P.cv.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});
 function norm(P,e){const r=P.cv.getBoundingClientRect(),W=r.width;return[(e.clientX-r.left)/W,(e.clientY-r.top)/W]}
 function addPoint(e){const s=live.s,[rx,ry]=norm(live.P,e),pr=D.pressure&&e.pointerType==='pen'&&e.pressure>0?e.pressure:.5;
+  live.tip=[+rx.toFixed(5),+ry.toFixed(5),+pr.toFixed(3)];
   if(s.line){s.p.splice(3,3,rx,ry,pr);return}
   const n=s.p.length;let x=rx,y=ry;if(n){const k=1-D.sm*.9;x=s.p[n-3]+(rx-s.p[n-3])*k;y=s.p[n-2]+(ry-s.p[n-2])*k}
   if(n&&Math.hypot(x-s.p[n-3],y-s.p[n-2])<.0008)return;s.p.push(+x.toFixed(5),+y.toFixed(5),+pr.toFixed(3))}
@@ -1754,7 +1768,9 @@ function holdTimer(){clearTimeout(live.hold);live.hold=setTimeout(()=>{if(!live|
 function startStroke(e){const P=pageAt(e.clientX,e.clientY);if(!P)return false;inkP=P;
   const b=D.b,w=D.sz[b]/PX_REF;live={P,id:e.pointerId,t0:Date.now(),type:e.pointerType,lx:e.clientX,ly:e.clientY,s:{v:2,b,c:D.c,o:D.op[b],w,p:[]}};
   addPoint(e);present(P);holdTimer();return true}
-function endStroke(cancel){if(!live)return;clearTimeout(live.hold);const {P,s}=live;live=null;
+function endStroke(cancel){if(!live)return;clearTimeout(live.hold);if(liveRaf){cancelAnimationFrame(liveRaf);liveRaf=0}
+  const {P,s,tip}=live;live=null;
+  if(tip&&!s.line&&s.p.length){const n=s.p.length;if(Math.hypot(tip[0]-s.p[n-3],tip[1]-s.p[n-2])>.0008)s.p.push(...tip)}   // finish exactly where the pencil lifted
   if(!cancel&&s.p.length){P.strokes.push(s);P.redo=[];strokeTo(P.cctx,s,pageW(P));saveInk(P)}present(P)}
 function wantsDraw(e){if(!penOn||spaceDown)return false;if(e.pointerType==='pen')return true;if(e.pointerType==='mouse')return e.button===0;return !D.pencilOnly}
 VP.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,type:e.pointerType});noClick=false;
@@ -1769,7 +1785,8 @@ VP.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clie
   if(ptrs.size===1&&(Z>1||spaceDown||e.button===1)){pan={x:e.clientX,y:e.clientY,tx:TX,ty:TY,moved:false}}});
 VP.addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(q){q.x=e.clientX;q.y=e.clientY;if(tap&&Math.hypot(q.x-q.x0,q.y-q.y0)>12)tap.moved=true}
   if(live&&e.pointerId===live.id){let ev=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!ev.length)ev=[e];ev.forEach(addPoint);
-    if(Math.hypot(e.clientX-live.lx,e.clientY-live.ly)>4){live.lx=e.clientX;live.ly=e.clientY;holdTimer()}present(live.P);return}
+    live.pred=null;if(!live.s.line&&e.getPredictedEvents){const pe=e.getPredictedEvents();if(pe&&pe.length){live.pred=[];pe.slice(0,2).forEach(q=>{const [x,y]=norm(live.P,q);live.pred.push(x,y,live.tip[2])})}}
+    if(Math.hypot(e.clientX-live.lx,e.clientY-live.ly)>4){live.lx=e.clientX;live.ly=e.clientY;holdTimer()}scheduleLive();return}
   if(pinch){const t=[...ptrs.values()].filter(p=>p.type==='touch');if(t.length<2)return;const [a,b]=t,d=Math.hypot(a.x-b.x,a.y-b.y);
     Z=Math.min(6,Math.max(1,pinch.z0*d/pinch.d0));TX=(a.x+b.x)/2-pinch.bx-pinch.ux*Z;TY=(a.y+b.y)/2-pinch.by-pinch.uy*Z;if(Z===1){TX=TY=0}applyZ();return}
   if(pan&&q){const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(!pan.moved&&Math.hypot(dx,dy)<5)return;
