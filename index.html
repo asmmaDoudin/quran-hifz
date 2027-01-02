@@ -371,6 +371,20 @@ input[type=number]{width:84px;text-align:center}
 .urdu-b{margin:0;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Noto Naskh Arabic",serif;font-size:19px;line-height:2.1;color:var(--ink);max-height:42vh;overflow:auto}
 @keyframes bub{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.urbubble{animation:none}}
+/* focus: one ayah at a time, white full screen */
+.focus{position:fixed;inset:0;z-index:2000;background:#fff;color:#111;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-user-select:none;user-select:none;touch-action:pan-y}
+.focus[hidden]{display:none}
+.fx-top,.fx-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;flex:none}
+.fx-ref{font:500 15px var(--sys);color:#8a8a8e}.fx-btns{display:flex;gap:8px}
+.fx-b{border:0;background:#f2f2f7;color:#333;border-radius:999px;min-width:44px;height:44px;font:600 18px var(--sys);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fx-b:active{background:#e5e5ea}.fx-nav{direction:rtl}.fx-nw{white-space:nowrap}.fx-pos{font:500 14px var(--sys);color:#8a8a8e;direction:ltr;unicode-bidi:isolate}
+.fx-body{flex:1;display:flex;align-items:center;justify-content:center;padding:0 5vw;overflow:hidden;min-height:0}
+.fx-in{width:100%;max-width:1100px;text-align:center}
+.fx-sura{font:28px/1.6 Hafs,serif;color:#0b6e57;margin-bottom:.4em}.fx-sura:empty{display:none}.fx-sura small{display:block;font-size:.8em;color:#333}
+.fx-t{font-family:Hafs,serif;line-height:2.05;color:#111;transition:opacity .3s}
+.fx-t .fxm{color:#0b6e57}
+.focus.fx-hide .fx-t{opacity:.06}
+@media (prefers-color-scheme:dark){.focus{background:#fff;color:#111}}
 /* recite from memory */
 .spread.rcm .w{color:transparent!important}.spread.rcm .w .am{visibility:hidden}
 .spread.rcm .w.rc-ok{color:var(--qink)!important}.spread.rcm .w.rc-ok .am,.spread.rcm .w.rc-skip .am,.spread.rcm .w.rc-bad .am{visibility:visible}
@@ -542,6 +556,7 @@ body.rec-on .view{padding-bottom:180px}
     <button class="tb" id="penBtn" aria-pressed="false">✎ Draw</button>
     <button class="tb" id="learnBtn" aria-pressed="false" title="Urdu meaning of every word, with tracing">📝 اردو</button>
     <button class="tb" id="glossBtn" aria-pressed="false" title="Tap to switch: Urdu under each word → Mushaf page as boxes → off">🔤 Under words</button>
+    <button class="tb" id="fxBtn" title="One ayah at a time on a white full-screen page">☁️ Focus</button>
     <button class="tb" id="recBtn" aria-pressed="false" title="Recite from memory: the page is hidden and each word appears when you say it">🎙 Recite</button>
     <span class="sep"></span>
     <div class="seg zoom"><button class="tb zb" id="zOut" aria-label="Zoom out">−</button><button class="tb zb" id="zPct" title="Tap to fit the page">100%</button><button class="tb zb" id="zIn" aria-label="Zoom in">+</button></div>
@@ -811,6 +826,11 @@ body.rec-on .view{padding-bottom:180px}
 </div>
 <div class="urbubble" id="urBubble" hidden role="status" aria-live="polite"><p class="urdu-b" id="urBubbleT" dir="rtl" lang="ur"></p><small>ترجمہ: فتح محمد جالندھری</small></div>
 <div class="toast" id="toast"></div>
+<div class="focus" id="focus" hidden role="dialog" aria-label="One ayah at a time">
+  <div class="fx-top"><span class="fx-ref" id="fxRef"></span><span class="fx-btns"><button class="fx-b" id="fxPlay" aria-label="Play">▶</button><button class="fx-b" id="fxClose" aria-label="Close">✕</button></span></div>
+  <div class="fx-body" id="fxBody"><div class="fx-in" id="fxIn"><div class="fx-sura" id="fxSura"></div><div class="fx-t" id="fxT" dir="rtl" lang="ar"></div></div></div>
+  <div class="fx-nav"><button class="fx-b" id="fxPrev" aria-label="Previous ayah">→</button><span class="fx-pos" id="fxPos"></span><button class="fx-b" id="fxNext" aria-label="Next ayah">←</button></div>
+</div>
 <dialog id="twDlg" class="twdlg">
   <h3>Tracing worksheet</h3>
   <label>Trace<select id="twWhat"><option value="ur">The Urdu meaning (Arabic word as the label)</option><option value="ar">The Arabic word (Urdu meaning as the label)</option></select></label>
@@ -1166,7 +1186,7 @@ function loadSrc(){if(aud.src!==urls[ui])aud.src=urls[ui];aud.playbackRate=rateN
 function playNow(){aud.muted=false;aud.playbackRate=rateNow();
   aud.play().then(()=>{setPlaying(true);pill()}).catch(err=>{if(err&&err.name==='NotAllowedError'){setPlaying(false);if(isTz())toast('Tap ▶ Resume to hear the recitation')}})}
 function startSrc(){loadSrc();playNow()}
-function counter(){if(typeof urBubbleUI==='function')urBubbleUI();if(typeof wbwCur==='function')wbwCur();if(!Q){$('counter').textContent='';return}
+function counter(){if(typeof urBubbleUI==='function')urBubbleUI();if(typeof fxSync==='function')fxSync();if(typeof wbwCur==='function')wbwCur();if(!Q){$('counter').textContent='';return}
   if(Q.mode==='surah'){$('counter').textContent=`Muhammad Dibirov · whole surah ${SUR[surahOf(Q.f)-1][1]}`;return}
   if(Q.phase==='urdu'){$('counter').textContent=`اردو ترجمہ · ${SUR[surahOf(Q.k)-1][1]} ${numOf(Q.k)}`;return}
   const s=surahOf(Q.k),a=numOf(Q.k);
@@ -1548,6 +1568,41 @@ function rcStop(){if(!RC)return;const r=RC.rec;RC.on=false;try{r&&r.abort()}catc
   $('recBar').hidden=true;$('recAsk').hidden=true;document.body.classList.remove('rec-on');$('recBtn').setAttribute('aria-pressed','false');$('recBtn').classList.remove('on')}
 function rcStrictUI(){$('recStrict').setAttribute('aria-pressed',st.rcStrict?'true':'false');$('recStrict').textContent=st.rcStrict?'Strict: on':'Strict: off'}
 $('recBtn').onclick=()=>RC?rcStop():rcStart();
+/* ---------- focus: one ayah at a time on a white full-screen page ---------- */
+let fxK=-1;const fxNum=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function fxFit(){const b=$('fxBody'),t=$('fxT'),inn=$('fxIn');let lo=18,hi=Math.min(110,innerWidth/7);
+  for(let i=0;i<9;i++){const m=(lo+hi)/2;t.style.fontSize=m+'px';if(inn.scrollHeight<=b.clientHeight-8&&inn.scrollWidth<=b.clientWidth)lo=m;else hi=m}
+  t.style.fontSize=lo+'px';$('fxSura').style.fontSize=Math.max(18,Math.min(34,lo*.6))+'px'}
+function fxShow(k){k=Math.max(0,Math.min(NA-1,k));fxK=k;const s=surahOf(k),a=numOf(k),S=SUR[s-1];
+  const words=[];for(let q=AS[k];q<=ayahEnd(k);q++)words.push(WORDS[q]);
+  const t=$('fxT');t.textContent=words.slice(0,-1).join(' ')+(words.length>1?' ':'');   // last word and the ayah number stay together
+  const nw=document.createElement('span');nw.className='fx-nw';nw.textContent=words[words.length-1]+'\u00A0';
+  const m=document.createElement('span');m.className='fxm';m.textContent='\u06DD'+fxNum(a);nw.append(m);t.append(nw);
+  const sh=$('fxSura');sh.textContent='';
+  if(a===1){sh.textContent='سُورَةُ '+S[0];if(s!==1&&s!==9){const b=document.createElement('small');b.textContent='بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';sh.append(b)}}
+  $('fxRef').textContent=`${S[1]} ${s}:${a} · page ${pageOfAyah(k)}`;$('fxPos').textContent=`${a} / ${S[4]}`;
+  $('fxPrev').disabled=k===0;$('fxNext').disabled=k===NA-1;fxHide();requestAnimationFrame(fxFit)}
+function fxHide(){$('focus').classList.toggle('fx-hide',!!(Q&&isTz()&&Q.phase==='gap'))}
+function fxSync(){if($('focus').hidden)return;if(Q&&cur>=0&&cur!==fxK)fxShow(cur);else fxHide()}
+function fxOpen(){const k=Q&&cur>=0?cur:firstAyahOnPage(curPage);$('focus').hidden=false;document.body.style.overflow='hidden';
+  try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d)}catch(_){}
+  fxShow(k)}
+function fxClose(){$('focus').hidden=true;document.body.style.overflow='';
+  try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(_){}
+  if(fxK>=0){const pg=pageOfAyah(fxK);if(pg!==curPage&&!(shown||[]).includes(pg))renderPage(pg)}}
+function fxGo(d){if(Q&&!confirmStopFx())return;fxShow(fxK+d)}
+function confirmStopFx(){stop();return true}          // moving by hand while it plays: stop, so the screen stays where you are
+$('fxBtn').onclick=fxOpen;$('fxClose').onclick=fxClose;
+$('fxNext').onclick=()=>fxGo(1);$('fxPrev').onclick=()=>fxGo(-1);
+$('fxPlay').onclick=()=>{if(togglePlay())return;const pg=pageOfAyah(fxK);play(fxK,lastAyahOnPage(Math.min(TOTAL,Math.ceil(pg/PER)*PER)),st.rep,1,0)};
+addEventListener('keydown',e=>{if($('focus').hidden)return;
+  if(e.key==='ArrowLeft'||e.key==='PageDown'){e.preventDefault();fxGo(1)}else if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();fxGo(-1)}
+  else if(e.key==='Escape'){fxClose()}else if(e.code==='Space'){e.preventDefault();e.stopImmediatePropagation();$('fxPlay').click()}},true);
+{let sx=0,sy=0,st0=0;const F=$('focus');
+  F.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;st0=Date.now()},{passive:true});
+  F.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-st0<800)fxGo(dx>0?1:-1)},{passive:true});}   // Arabic reads right to left: swipe right = next
+addEventListener('resize',()=>{if(!$('focus').hidden)fxFit()});
 $('recEngine').onchange=e=>{st.rcEngine=e.target.value;save();if(RC){rcStop();rcStart()}};$('recStop').onclick=rcStop;
 $('recStrict').onclick=()=>{st.rcStrict=!st.rcStrict;save();if(RC)RC.strict=st.rcStrict;rcStrictUI();toast(st.rcStrict?'Strict: you move on only after saying the word correctly':'Strict off: skipped words are marked and you carry on')};
 $('recHint').onclick=()=>{if(!RC||RC.i>=RC.words.length)return;const e=RC.words[RC.i];if(!e.classList.contains('rc-bad'))rcCls(e,'rc-hint')};
